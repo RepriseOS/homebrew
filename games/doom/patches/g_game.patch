@@ -1,0 +1,134 @@
+--- g_game.c
++++ g_game.c
+@@ -24,6 +24,7 @@
+ #include "doomdef.h" 
+ #include "doomkeys.h"
+ #include "doomstat.h"
++#include "doom_saves.h"
+ 
+ #include "deh_main.h"
+ #include "deh_misc.h"
+@@ -1551,7 +1552,7 @@
+ 	 
+     gameaction = ga_nothing; 
+ 	 
+-    save_stream = fopen(savename, "rb");
++    save_stream = doom_read_slot(savename);
+ 
+     if (save_stream == NULL)
+     {
+@@ -1562,14 +1563,17 @@
+ 
+     if (!P_ReadSaveGameHeader())
+     {
+-        fclose(save_stream);
++        doom_close_slot(save_stream);
+         return;
+     }
+ 
+     savedleveltime = leveltime;
+     
+-    // load a base level 
+-    G_InitNew (gameskill, gameepisode, gamemap); 
++    // Precache the restored inventory, switches and thinkers together.
++    boolean restore_precache = precache;
++    precache = false;
++    G_InitNew (gameskill, gameepisode, gamemap);
++    precache = restore_precache;
+  
+     leveltime = savedleveltime;
+ 
+@@ -1582,7 +1586,9 @@
+     if (!P_ReadSaveGameEOF())
+ 	I_Error ("Bad savegame");
+ 
+-    fclose(save_stream);
++    doom_close_slot(save_stream);
++    if (precache)
++        R_PrecacheLevel();
+     
+     if (setsizeneeded)
+     	R_ExecuteSetViewSize ();
+@@ -1609,32 +1615,12 @@
+ 
+ void G_DoSaveGame (void) 
+ { 
+-    char *savegame_file;
+-    char *temp_savegame_file;
+-    char *recovery_savegame_file;
+-
+-    recovery_savegame_file = NULL;
+-    temp_savegame_file = P_TempSaveGameFile();
+-    savegame_file = P_SaveGameFile(savegameslot);
+-
+-    // Open the savegame file for writing.  We write to a temporary file
+-    // and then rename it at the end if it was successfully written.
+-    // This prevents an existing savegame from being overwritten by 
+-    // a corrupted one, or if a savegame buffer overrun occurs.
+-    save_stream = fopen(temp_savegame_file, "wb");
+-
+-    if (save_stream == NULL)
+-    {
+-        // Failed to save the game, so we're going to have to abort. But
+-        // to be nice, save to somewhere else before we call I_Error().
+-        recovery_savegame_file = M_TempFile("recovery.dsg");
+-        save_stream = fopen(recovery_savegame_file, "wb");
+-        if (save_stream == NULL)
+-        {
+-            I_Error("Failed to open either '%s' or '%s' to write savegame.",
+-                    temp_savegame_file, recovery_savegame_file);
+-        }
+-    }
++    char *bytes = NULL;
++    size_t length = 0;
++    boolean saved = false;
++    save_stream = open_memstream(&bytes, &length);
++    if (!save_stream)
++        goto done;
+ 
+     savegame_error = false;
+ 
+@@ -1647,38 +1633,14 @@
+ 	 
+     P_WriteSaveGameEOF();
+ 	 
+-    // Enforce the same savegame size limit as in Vanilla Doom, 
+-    // except if the vanilla_savegame_limit setting is turned off.
+-
+-    if (vanilla_savegame_limit && ftell(save_stream) > SAVEGAMESIZE)
+-    {
+-        I_Error ("Savegame buffer overrun");
+-    }
+-    
+-    // Finish up, close the savegame file.
+-
+-    fclose(save_stream);
+-
+-    if (recovery_savegame_file != NULL)
+-    {
+-        // We failed to save to the normal location, but we wrote a
+-        // recovery file to the temp directory. Now we can bomb out
+-        // with an error.
+-        I_Error("Failed to open savegame file '%s' for writing.\n"
+-                "But your game has been saved to '%s' for recovery.",
+-                temp_savegame_file, recovery_savegame_file);
+-    }
+-
+-    // Now rename the temporary savegame file to the actual savegame
+-    // file, overwriting the old savegame if there was one there.
+-
+-    remove(savegame_file);
+-    rename(temp_savegame_file, savegame_file);
+-    
++    if (fclose(save_stream) == 0 && !savegame_error)
++        saved = doom_write_slot(P_SaveGameFile(savegameslot), bytes, length);
++    free(bytes);
++done:
+     gameaction = ga_nothing;
+     M_StringCopy(savedescription, "", sizeof(savedescription));
+ 
+-    players[consoleplayer].message = DEH_String(GGSAVED);
++    players[consoleplayer].message = saved ? DEH_String(GGSAVED) : "SAVE FAILED";
+ 
+     // draw the pattern into the back screen
+     R_FillBackScreen ();	

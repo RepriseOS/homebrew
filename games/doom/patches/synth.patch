@@ -1,0 +1,24 @@
+--- synth.c
++++ synth.c
+@@ -361,6 +361,11 @@
+     }
+ }
+ 
++void synth_stream_event(int slot, const NjaEvent *event)
++{
++    dispatch(slot, event);
++}
++
+ void synth_song(int slot, const NjaEvent *ev, uint32_t n, uint32_t start_ms, int volume)
+ {
+     if (slot < 0 || slot >= SYNTH_SLOTS)
+@@ -497,6 +502,9 @@
+                 synth_stop(s);
+             continue;
+         }
++        /* A caller streaming MIDI events owns the playhead. */
++        if (!sl->ev)
++            continue;
+         while (sl->idx < sl->n && sl->ev[sl->idx].ms <= sl->now)
+             dispatch(s, &sl->ev[sl->idx++]);
+         if (sl->idx >= sl->n) {

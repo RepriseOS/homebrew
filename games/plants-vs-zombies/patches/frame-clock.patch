@@ -1,0 +1,29 @@
+--- a/Game.j
++++ b/Game.j
+@@ -497,14 +497,23 @@
+ L134:   iconst_1
+ L135:   putstatic [81]
+ L138:   lload_3
+-L139:   ldc2_w [11]
++L139:   bipush 50
++        i2l
+ L142:   lcmp
+ L143:   ifge L154
+-L146:   ldc2_w [11]
++L146:   bipush 50
++        i2l
+ L149:   lload_3
+ L150:   lsub
+ L151:   invokestatic [119]
+-L154:   invokestatic [117]
++L154:   getstatic [84]
++        ifne LloadingClock
++        getstatic [65]
++        bipush 50
++        invokestatic Method nanojava/FrameClock next (JI)J
++        goto L157
++LloadingClock:
++        invokestatic [117]
+ L157:   putstatic [65]
+ L160:   getstatic [79]
+ L163:   invokevirtual [120]

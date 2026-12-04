@@ -1,0 +1,74 @@
+--- a/b.j
++++ b/b.j
+@@ -2651,6 +2651,15 @@
+ 
+ .method private [325] : [299]
+     .attribute [314] .code stack 9 locals 22
++        aload_0
++        aload_1
++        iload_2
++        iload_3
++        iload 4
++        iload 5
++        invokestatic Method b drawFrame (Lb;Ljavax/microedition/lcdui/Graphics;IIII)Z
++        ifeq L0
++        return
+ L0:     aload_0
+ L1:     getfield [72]
+ L4:     iload_2
+@@ -3049,6 +3058,15 @@
+ 
+ .method final [328] : [297]
+     .attribute [314] .code stack 10 locals 15
++        aload_0
++        aload_1
++        iload_2
++        iload_3
++        iload 4
++        iload 5
++        invokestatic Method b drawModule (Lb;Ljavax/microedition/lcdui/Graphics;IIII)Z
++        ifeq L0
++        return
+ L0:     aload_0
+ L1:     getfield [89]
+ L4:     iflt L19
+@@ -3752,8 +3770,17 @@
+     .end code
+ .end method
+ 
++.method private static native decodePixels : ([BII[I[IIII)Z
++.end method
++
++.method private static native drawModule : (Lb;Ljavax/microedition/lcdui/Graphics;IIII)Z
++.end method
++
++.method private static native drawFrame : (Lb;Ljavax/microedition/lcdui/Graphics;IIII)Z
++.end method
++
+ .method private [325] : [306]
+-    .attribute [314] .code stack 5 locals 8
++    .attribute [314] .code stack 8 locals 8
+ L0:     iconst_0
+ L1:     istore 5
+ L3:     iload_3
+@@ -3777,6 +3804,20 @@
+ L38:    getfield [98]
+ L41:    aaload
+ L42:    astore 4
++        aload_1
++        iload_2
++        iload_3
++        aload 4
++        getstatic [46]
++        aload_0
++        getfield [37]
++        aload_0
++        getfield Field b u I
++        aload_0
++        getfield Field b v I
++        invokestatic Method b decodePixels ([BII[I[IIII)Z
++        ifeq L44
++        return
+ L44:    iconst_0
+ L45:    istore 6
+ L47:    aload_0

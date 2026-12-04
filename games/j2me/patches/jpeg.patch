@@ -1,0 +1,27 @@
+--- a/src/midp/natives_lcdui.c
++++ b/src/midp/natives_lcdui.c
+@@ -10,6 +10,7 @@
+ #include "gfx.h"
+ #include "../vm/vm.h"
+ #include "../util/png.h"
++#include "jpeg.h"
+ 
+ #include <stdlib.h>
+ 
+@@ -301,6 +302,16 @@
+         return NATIVE_OK;
+     }
+     const uint8_t *bytes = ARRAY_DATA(data, uint8_t) + off;
++    if (len >= 2 && bytes[0] == 0xff && bytes[1] == 0xd8) {
++        int w, h;
++        struct jpeg_reader *reader = jpeg_open(bytes, (size_t)len, &w, &h);
++        if (reader) {
++            if (w > 0 && h > 0 && w <= 4096 && h <= 4096 && alloc_pixels(t, img, w, h, false))
++                ret->i = jpeg_decode(reader, ARRAY_DATA(GET_REF(img, F.img_pixels), uint16_t));
++            jpeg_close(reader);
++        }
++        return NATIVE_OK;
++    }
+     PngInfo        info;
+     if (!png_info(bytes, (uint32_t)len, &info))
+         return NATIVE_OK;

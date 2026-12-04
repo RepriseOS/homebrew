@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
+/build/
+/vendor/
+/COPYING.*
+*.wad
+*.WAD
+/assets/COPYING.txt
+/assets/CREDITS*.txt
+/__pycache__/

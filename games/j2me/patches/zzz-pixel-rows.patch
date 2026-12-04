@@ -1,0 +1,119 @@
+--- a/src/midp/natives_lcdui.c
++++ b/src/midp/natives_lcdui.c
+@@ -403,11 +403,20 @@
+         vm_throw_new(t, "java/lang/ArrayIndexOutOfBoundsException", NULL);
+         return NATIVE_OK;
+     }
++    const int32_t *src = ARRAY_DATA(rgb, int32_t);
++    if (alpha && w > 0 && h > 0) {
++        alpha = false;
++        for (int i = 0; i < w * h; i++) {
++            if (((uint32_t)src[i] >> 24) != 255) {
++                alpha = true;
++                break;
++            }
++        }
++    }
+     if (!alloc_pixels(t, img, w, h, alpha))
+         return NATIVE_OK;
+     uint16_t      *px = ARRAY_DATA(GET_REF(img, F.img_pixels), uint16_t);
+     uint8_t       *al = alpha ? ARRAY_DATA(GET_REF(img, F.img_alpha), uint8_t) : NULL;
+-    const int32_t *src = ARRAY_DATA(rgb, int32_t);
+     for (int i = 0; i < w * h; i++) {
+         px[i] = gfx_pack((uint32_t)src[i]);
+         if (al)
+--- a/src/midp/gfx.c
++++ b/src/midp/gfx.c
+@@ -232,6 +232,53 @@
+ /* ------------------------------------------------------------------------ */
+ /* Blits                                                                    */
+ 
++typedef uint32_t PixelWord __attribute__((may_alias));
++
++static inline void copy_pixels(uint16_t *out, const uint16_t *in, int count)
++{
++    if ((((uintptr_t)out ^ (uintptr_t)in) & 3) == 0) {
++        if (((uintptr_t)out & 2) && count) {
++            *out++ = *in++;
++            count--;
++        }
++        while (count >= 8) {
++            PixelWord *d = (PixelWord *)out;
++            const PixelWord *s = (const PixelWord *)in;
++            d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3];
++            out += 8; in += 8; count -= 8;
++        }
++    }
++    while (count >= 4) {
++        out[0] = in[0]; out[1] = in[1]; out[2] = in[2]; out[3] = in[3];
++        out += 4; in += 4; count -= 4;
++    }
++    while (count--) *out++ = *in++;
++}
++
++static inline void alpha_pixel(uint16_t *out, uint16_t pixel, unsigned alpha)
++{
++    if (alpha == 255) *out = pixel;
++    else if (alpha) *out = gfx_blend(*out, pixel, alpha);
++}
++
++static void alpha_row(uint16_t *out, const uint16_t *in, const uint8_t *alpha, int n)
++{
++    while (n && ((uintptr_t)alpha & 3u)) {
++        alpha_pixel(out++, *in++, *alpha++);
++        n--;
++    }
++    while (n >= 4) {
++        uint32_t mask = *(const PixelWord *)alpha;
++        if (mask == UINT32_MAX) {
++            out[0] = in[0]; out[1] = in[1]; out[2] = in[2]; out[3] = in[3];
++        } else if (mask) {
++            for (int i = 0; i < 4; i++) alpha_pixel(out + i, in[i], alpha[i]);
++        }
++        alpha += 4; in += 4; out += 4; n -= 4;
++    }
++    while (n--) alpha_pixel(out++, *in++, *alpha++);
++}
++
+ void gfx_blit(Surface *dst, const Clip *c, const Surface *src, int sx, int sy, int w, int h,
+               int transform, int dx, int dy)
+ {
+@@ -262,6 +309,17 @@
+         return;
+ 
+     PROFILE_COUNT(PROFILE_PIXELS, (unsigned)(x2 - x1) * (unsigned)(y2 - y1));
++
++    if (ux == 1 && vx == 0 && src->px != dst->px) {
++        int n = x2 - x1;
++        int offset = (sy + v0 + vy * (y1 - dy)) * src->w + sx + x1 - dx;
++        uint16_t *out = dst->px + y1 * dst->w + x1;
++        for (int y = y1; y < y2; y++, out += dst->w, offset += vy * src->w) {
++            if (src->alpha) alpha_row(out, src->px + offset, src->alpha + offset, n);
++            else copy_pixels(out, src->px + offset, n);
++        }
++        return;
++    }
+ 
+     /* Fast path: untransformed opaque copy, row by row (memmove handles
+      * copyArea overlap). */
+--- a/src/midp/gfx.h
++++ b/src/midp/gfx.h
+@@ -40,10 +40,14 @@
+     if (a >= 255) return src;
+     if (a == 0) return dst;
+     unsigned ia = 255 - a;
+-    unsigned r = ((src >> 11) * a + (dst >> 11) * ia) / 255;
+-    unsigned g = (((src >> 5) & 63) * a + ((dst >> 5) & 63) * ia) / 255;
+-    unsigned b = ((src & 31) * a + (dst & 31) * ia) / 255;
+-    return (uint16_t)((r << 11) | (g << 5) | b);
++    /* Separate red and blue into 16-bit lanes. Each weighted sum fits and
++     * floor(x / 255) equals (x + 1 + (x >> 8)) >> 8 at these channel depths. */
++    unsigned src_rb = ((unsigned)(src & 0xf800) << 5) | (src & 31);
++    unsigned dst_rb = ((unsigned)(dst & 0xf800) << 5) | (dst & 31);
++    unsigned rb = src_rb * a + dst_rb * ia;
++    rb = (rb + 0x00010001u + ((rb >> 8) & 0x00ff00ffu)) >> 8;
++    unsigned green = (((src >> 5) & 63) * a + ((dst >> 5) & 63) * ia) / 255;
++    return (uint16_t)(((rb >> 5) & 0xf800) | (green << 5) | (rb & 31));
+ }
+ 
+ /* Sprite / drawRegion transforms (javax.microedition.lcdui.game.Sprite). */

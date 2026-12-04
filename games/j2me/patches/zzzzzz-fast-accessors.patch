@@ -1,0 +1,243 @@
+--- a/src/vm/vm.h
++++ b/src/vm/vm.h
+@@ -162,6 +162,7 @@
+     uint16_t        n_lines;
+     LineEntry      *lines;
+     NativeFn        native;
++    uint16_t        getter_field; /* constant pool index of a trivial instance getter */
+ };
+ 
+ struct Field {
+--- a/src/vm/classfile.c
++++ b/src/vm/classfile.c
+@@ -308,6 +308,14 @@
+             }
+             r.p = next;
+         }
++        if (!r.bad && m->code_len == 5 && m->arg_slots == 1 && !m->n_exc &&
++            !(m->access & (ACC_STATIC | ACC_SYNCHRONIZED | ACC_NATIVE)) &&
++            m->code[0] == 0x2a && m->code[1] == 0xb4 &&
++            (m->code[4] == 0xac || m->code[4] == 0xae || m->code[4] == 0xb0)) {
++            uint16_t idx = (uint16_t)((m->code[2] << 8) | m->code[3]);
++            if (idx && idx < c->cp_count && c->cp[idx].tag == CONSTANT_Fieldref)
++                m->getter_field = idx;
++        }
+     }
+ 
+     uint16_t nattr = u2(&r);
+--- a/src/vm/interp.c
++++ b/src/vm/interp.c
+@@ -947,6 +947,21 @@
+                 }
+             }
+ 
++#ifndef NJ_OPSTATS
++            /* The ordinary call resolves the field on its first execution. Use
++             * the dynamically selected method so overrides retain their behavior. */
++            if (tm->getter_field && op != 0xb8 && budget > 0) {
++                CPEntry *e = &tm->cls->cp[tm->getter_field];
++                if (e->resolved == INSTANCE_ONE && t->depth < t->max_frames &&
++                    t->stack_limit - args >= tm->max_locals + tm->max_stack) {
++                    args[0] = FIELDS(args[0].ref)[e->field_offset];
++                    pc += skip;
++                    --budget;
++                    break;
++                }
++            }
++#endif
++
+         invoke:
+             if (tm->access & ACC_NATIVE) {
+                 if (!tm->native) {
+--- a/classlib/src/java/lang/Math.java
++++ b/classlib/src/java/lang/Math.java
+@@ -27,9 +27,7 @@
+         return angrad * 180.0 / PI;
+     }
+ 
+-    public static int abs(int a) {
+-        return a < 0 ? -a : a;
+-    }
++    public static native int abs(int a);
+ 
+     public static long abs(long a) {
+         return a < 0 ? -a : a;
+@@ -43,9 +41,7 @@
+         return a <= 0.0 ? 0.0 - a : a;
+     }
+ 
+-    public static int max(int a, int b) {
+-        return a >= b ? a : b;
+-    }
++    public static native int max(int a, int b);
+ 
+     public static long max(long a, long b) {
+         return a >= b ? a : b;
+@@ -65,9 +61,7 @@
+         return a >= b ? a : b;
+     }
+ 
+-    public static int min(int a, int b) {
+-        return a <= b ? a : b;
+-    }
++    public static native int min(int a, int b);
+ 
+     public static long min(long a, long b) {
+         return a <= b ? a : b;
+--- a/src/vm/natives_lang.c
++++ b/src/vm/natives_lang.c
+@@ -459,6 +459,25 @@
+ MATH1(sqrt, sqrt(x))
+ MATH1(ceil, ceil(x))
+ MATH1(floor, floor(x))
++
++static int Math_minInt(Thread *t, Slot *args, Slot *ret)
++{
++    ret->i = args[0].i < args[1].i ? args[0].i : args[1].i;
++    return NATIVE_OK;
++}
++
++static int Math_maxInt(Thread *t, Slot *args, Slot *ret)
++{
++    ret->i = args[0].i > args[1].i ? args[0].i : args[1].i;
++    return NATIVE_OK;
++}
++
++static int Math_absInt(Thread *t, Slot *args, Slot *ret)
++{
++    jint value = args[0].i;
++    ret->i = value < 0 ? (jint)(0u - (uint32_t)value) : value;
++    return NATIVE_OK;
++}
+ 
+ static int Float_floatToIntBits(Thread *t, Slot *args, Slot *ret)
+ {
+@@ -773,6 +792,9 @@
+     {"java/lang/Throwable", "fillInStackTrace", NULL, Throwable_fillInStackTrace},
+     {"java/lang/Throwable", "printStackTrace0", NULL, Throwable_printStackTrace0},
+ 
++    {"java/lang/Math", "min", "(II)I", Math_minInt},
++    {"java/lang/Math", "max", "(II)I", Math_maxInt},
++    {"java/lang/Math", "abs", "(I)I", Math_absInt},
+     {"java/lang/Math", "sin", NULL, Math_sin},
+     {"java/lang/Math", "cos", NULL, Math_cos},
+     {"java/lang/Math", "tan", NULL, Math_tan},
+--- a/classlib/src/javax/microedition/lcdui/Graphics.java
++++ b/classlib/src/javax/microedition/lcdui/Graphics.java
+@@ -111,21 +111,13 @@
+         this.font = font != null ? font : Font.getDefaultFont();
+     }
+ 
+-    public int getClipX() {
+-        return cx1 - tx;
+-    }
+-
+-    public int getClipY() {
+-        return cy1 - ty;
+-    }
+-
+-    public int getClipWidth() {
+-        return cx2 - cx1;
+-    }
+-
+-    public int getClipHeight() {
+-        return cy2 - cy1;
+-    }
++    public native int getClipX();
++
++    public native int getClipY();
++
++    public native int getClipWidth();
++
++    public native int getClipHeight();
+ 
+     public native void clipRect(int x, int y, int width, int height);
+ 
+@@ -266,12 +258,8 @@
+ 
+     private native void copyArea0(int sx, int sy, int w, int h, int dx, int dy);
+ 
+-    public void drawRGB(int[] rgbData, int offset, int scanlength, int x, int y,
+-                        int width, int height, boolean processAlpha) {
+-        drawRGB0(rgbData, offset, scanlength, x, y, width, height, processAlpha);
+-    }
+-
+-    private native void drawRGB0(int[] rgb, int offset, int scan, int x, int y, int w, int h, boolean alpha);
++    public native void drawRGB(int[] rgbData, int offset, int scanlength, int x, int y,
++                               int width, int height, boolean processAlpha);
+ 
+     public int getDisplayColor(int color) {
+         int r = (color >> 16) & 0xf8;
+--- a/src/midp/natives_lcdui.c
++++ b/src/midp/natives_lcdui.c
+@@ -107,6 +107,38 @@
+ /* ------------------------------------------------------------------------ */
+ /* Graphics                                                                 */
+ 
++static int G_getClipX(Thread *t, Slot *args, Slot *ret)
++{
++    init_fields();
++    Object *g = args[0].ref;
++    ret->i = (jint)((uint32_t)GET_INT(g, F.g_cx1) - (uint32_t)GET_INT(g, F.g_tx));
++    return NATIVE_OK;
++}
++
++static int G_getClipY(Thread *t, Slot *args, Slot *ret)
++{
++    init_fields();
++    Object *g = args[0].ref;
++    ret->i = (jint)((uint32_t)GET_INT(g, F.g_cy1) - (uint32_t)GET_INT(g, F.g_ty));
++    return NATIVE_OK;
++}
++
++static int G_getClipWidth(Thread *t, Slot *args, Slot *ret)
++{
++    init_fields();
++    Object *g = args[0].ref;
++    ret->i = (jint)((uint32_t)GET_INT(g, F.g_cx2) - (uint32_t)GET_INT(g, F.g_cx1));
++    return NATIVE_OK;
++}
++
++static int G_getClipHeight(Thread *t, Slot *args, Slot *ret)
++{
++    init_fields();
++    Object *g = args[0].ref;
++    ret->i = (jint)((uint32_t)GET_INT(g, F.g_cy2) - (uint32_t)GET_INT(g, F.g_cy1));
++    return NATIVE_OK;
++}
++
+ static int G_setColor(Thread *t, Slot *args, Slot *ret)
+ {
+     init_fields();
+@@ -351,9 +383,9 @@
+     return NATIVE_OK;
+ }
+ 
+-/* drawRGB0(int[] rgb, int offset, int scan, int x, int y, int w, int h,
++/* drawRGB(int[] rgb, int offset, int scan, int x, int y, int w, int h,
+  *          boolean alpha) */
+-static int G_drawRGB0(Thread *t, Slot *args, Slot *ret)
++static int G_drawRGB(Thread *t, Slot *args, Slot *ret)
+ {
+     G_BEGIN();
+     Object *rgb = args[1].ref;
+@@ -660,6 +692,10 @@
+ #define FONT "javax/microedition/lcdui/Font"
+ 
+ static const NativeEntry lcdui_natives[] = {
++    {G, "getClipX", "()I", G_getClipX},
++    {G, "getClipY", "()I", G_getClipY},
++    {G, "getClipWidth", "()I", G_getClipWidth},
++    {G, "getClipHeight", "()I", G_getClipHeight},
+     {G, "setColor", "(I)V", G_setColor},
+     {G, "setClip", "(IIII)V", G_setClip},
+     {G, "clipRect", "(IIII)V", G_clipRect},
+@@ -677,7 +713,7 @@
+     {G, "drawRegion", NULL, G_drawRegion},
+     {G, "drawRegion0", NULL, G_drawRegion0},
+     {G, "copyArea0", NULL, G_copyArea0},
+-    {G, "drawRGB0", NULL, G_drawRGB0},
++    {G, "drawRGB", NULL, G_drawRGB},
+     {IMG, "decode", NULL, Image_decode},
+     {IMG, "initRGB", NULL, Image_initRGB},
+     {IMG, "initBlank", NULL, Image_initBlank},

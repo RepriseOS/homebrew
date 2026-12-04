@@ -1,0 +1,104 @@
+Center jumps on the canvas and selects on LCDUI menus. Play the original OTT melodies through MMAPI.
+
+--- a/com/nokia/mid/appl/boun/BounceCanvas.j
++++ b/com/nokia/mid/appl/boun/BounceCanvas.j
+@@ -1810,6 +1810,11 @@
+ 
+ .method public [243] : [238]
+     .attribute [227] .code stack 3 locals 2
++        iload_1
++        bipush -5
++        if_icmpne L0
++        iconst_m1
++        istore_1
+ L0:     aload_0
+ L1:     getfield [23]
+ L4:     iconst_m1
+@@ -2060,6 +2065,11 @@
+ 
+ .method public [244] : [238]
+     .attribute [227] .code stack 2 locals 2
++        iload_1
++        bipush -5
++        if_icmpne L0
++        iconst_m1
++        istore_1
+ L0:     aload_0
+ L1:     getfield [56]
+ L4:     ifnonnull L8
+@@ -2184,71 +2194,10 @@
+ .end method
+ 
+ .method protected [247] : [248]
+-    .attribute [227] .code stack 5 locals 8
+-L0:     bipush 100
+-L2:     newarray byte
+-L4:     astore_3
+-L5:     aconst_null
+-L6:     astore 5
+-L8:     new [160]
+-L11:    dup
+-L12:    aload_0
+-L13:    invokevirtual [161]
+-L16:    aload_1
+-L17:    invokevirtual [162]
+-L20:    invokespecial [163]
+-L23:    astore_2
+-        .catch [27] from L24 to L63 using L66
+-L24:    aload_2
+-L25:    aload_3
+-L26:    invokevirtual [164]
+-L29:    istore 6
+-L31:    aload_2
+-L32:    invokevirtual [165]
+-L35:    iload 6
+-L37:    newarray byte
+-L39:    astore 4
+-L41:    aload_3
+-L42:    iconst_0
+-L43:    aload 4
+-L45:    iconst_0
+-L46:    iload 6
+-L48:    invokestatic [166]
+-L51:    new [167]
+-L54:    dup
+-L55:    aload 4
+-L57:    iconst_1
+-L58:    invokespecial [168]
+-L61:    astore 5
+-L63:    goto L89
+-L66:    astore 7
+-L68:    new [167]
+-L71:    dup
+-L72:    sipush 1000
+-L75:    ldc2_w [169]
+-L78:    invokespecial [171]
+-L81:    astore 5
+-L83:    aload 5
+-L85:    iconst_3
+-L86:    invokevirtual [141]
+-L89:    aload 5
+-L91:    areturn
+-L92:    
+-        .attribute [228] .linenumbertable
+-            L0 809
+-            L5 811
+-            L8 814
+-            L24 816
+-            L31 817
+-            L35 818
+-            L41 819
+-            L51 820
+-            L66 822
+-            L68 825
+-            L83 826
+-            L89 828
+-        .end linenumbertable
+-        .attribute [595] b'\x00\x02\x00\x42\x00\x06\x07\x00\xBA\x07\x00\xB7\x07\x00\xA0\x07\x01\xB7\x00\x05\x00\x01\x07\x00\x1B\x00\x59\x00\x06\x07\x00\xBA\x07\x00\xB7\x07\x00\xA0\x07\x01\xB7\x00\x07\x00\xA7\x00\x00'
++    .attribute [227] .code stack 1 locals 2
++        aload_1
++        invokestatic Method BounceTone load (Ljava/lang/String;)Lcom/nokia/mid/sound/Sound;
++        areturn
+     .end code
+ .end method
+ 

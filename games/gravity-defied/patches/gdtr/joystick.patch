@@ -1,0 +1,25 @@
+Default the touchscreen joystick to Off on first launch and on reset.
+
+--- a/m.j
++++ b/m.j
+@@ -208,5 +208,5 @@
+ L153:   putfield [424]
+ L156:   aload_0
+-L157:   iconst_0
++L157:   iconst_1
+ L158:   putfield [425]
+ L161:   aload_0
+@@ -4686,5 +4686,5 @@
+ L87:    aload_0
+ L88:    getfield [359]
+-L91:    iconst_0
++L91:    iconst_1
+ L92:    invokevirtual [492]
+ L95:    aload_0
+@@ -5541,5 +5541,5 @@
+ .const [710] = Utf8 "Default: <On>. <On> uses a texture for the bike. <Off> uses line graphics."
+ .const [711] = Utf8 "Default: <On>. <On> uses a texture for the driver. <Off> uses line graphics."
+-.const [712] = Utf8 "Default: <On>. Specifies if you want to use the ingame software joystick (recommended) to steer your bike. Steer the bike by pressing a direction with your stylus."
++.const [712] = Utf8 "Default: <Off>. Shows the original touchscreen joystick. Use the iPod buttons to control your bike."
+ .const [713] = Utf8 "Default: <On>. Turns on and off smart camera movement."
+ .const [714] = Utf8 "Default: <On>. Turns on and off the perspective view of the tracks."

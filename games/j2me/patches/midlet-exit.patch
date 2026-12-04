@@ -1,0 +1,53 @@
+Deliver a handset shutdown on the Java event thread so MIDlets can persist their state.
+
+--- a/src/pal/pal.h
++++ b/src/pal/pal.h
+@@ -22,7 +22,7 @@
+ /* Input events, already translated to MIDP key codes by the platform. */
+ enum {
+     EV_NONE, EV_KEY_DOWN, EV_KEY_UP, EV_POINTER_DOWN, EV_POINTER_UP,
+-    EV_POINTER_DRAG, EV_QUIT
++    EV_POINTER_DRAG, EV_QUIT, EV_MIDLET_EXIT
+ };
+ 
+ typedef struct NjEvent {
+--- a/classlib/src/nanojava/Events.java
++++ b/classlib/src/nanojava/Events.java
+@@ -8,6 +8,8 @@
+     public static final int POINTER_DOWN = 3;
+     public static final int POINTER_UP = 4;
+     public static final int POINTER_DRAG = 5;
++
++    public static final int MIDLET_EXIT = 7;
+ 
+     private Events() {
+     }
+--- a/classlib/src/javax/microedition/lcdui/Display.java
++++ b/classlib/src/javax/microedition/lcdui/Display.java
+@@ -276,6 +276,9 @@
+                 continue;
+             }
+             switch (type) {
++            case Events.MIDLET_EXIT:
++                nanojava.MIDletRunner.destroy();
++                return;
+             case Events.KEY_DOWN:
+                 keyHeld = true;
+                 heldKey = ev[0];
+--- a/classlib/src/nanojava/MIDletRunner.java
++++ b/classlib/src/nanojava/MIDletRunner.java
+@@ -20,6 +20,14 @@
+         }
+         int last = entry.lastIndexOf(',');
+         return entry.substring(last + 1).trim();
++    }
++
++    public static void destroy() {
++        try {
++            MIDletBridge.destroy(midlet, true);
++        } catch (MIDletStateChangeException e) {
++            System.out.println("MIDlet refused shutdown: " + e);
++        }
+     }
+ 
+     public static void run(String className) {

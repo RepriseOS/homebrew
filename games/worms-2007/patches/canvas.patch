@@ -1,0 +1,13 @@
+Use the full iPod height in the Coral canvas.
+
+--- a/Coral/a.j
++++ b/Coral/a.j
+@@ -511,7 +511,7 @@
+ 
+ .method public static [194] : [155]
+     .attribute [189] .code stack 1 locals 0
+-L0:     sipush 208
++L0:     sipush 240
+ L3:     ireturn
+ L4:     
+     .end code

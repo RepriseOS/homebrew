@@ -1,0 +1,14 @@
+--- mus2mid.c
++++ mus2mid.c
+@@ -470,9 +470,11 @@
+ 
+     // Initialise channel map to mark all channels as unused.
+ 
++    queuedtime = 0;
+     for (channel=0; channel<NUM_CHANNELS; ++channel)
+     {
+         channel_map[channel] = -1;
++        channelvelocities[channel] = 127;
+     }
+ 
+     // Grab the header

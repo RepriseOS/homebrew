@@ -1,0 +1,53 @@
+--- r_data.c
++++ r_data.c
+@@ -37,6 +37,8 @@
+ 
+ 
+ #include "r_data.h"
++#include "doom_port.h"
++#include "sounds.h"
+ 
+ //
+ // Graphics.
+@@ -815,6 +817,8 @@
+     if (demoplayback)
+ 	return;
+     
++    doom_begin_level_cache();
++
+     // Precache flats.
+     flatpresent = Z_Malloc(numflats, PU_STATIC, NULL);
+     memset (flatpresent,0,numflats);	
+@@ -825,6 +829,7 @@
+ 	flatpresent[sectors[i].ceilingpic] = 1;
+     }
+ 	
++    doom_mark_animation_frames(flatpresent, numflats, 0);
+     flatmemory = 0;
+ 
+     for (i=0 ; i<numflats ; i++)
+@@ -858,6 +863,8 @@
+     //  name.
+     texturepresent[skytexture] = 1;
+ 	
++    doom_mark_switches(texturepresent);
++    doom_mark_animation_frames(texturepresent, numtextures, 1);
+     texturememory = 0;
+     for (i=0 ; i<numtextures ; i++)
+     {
+@@ -886,6 +893,7 @@
+ 	    spritepresent[((mobj_t *)th)->sprite] = 1;
+     }
+ 	
++    doom_mark_combat_sprites(spritepresent);
+     spritememory = 0;
+     for (i=0 ; i<numsprites ; i++)
+     {
+@@ -905,6 +913,7 @@
+     }
+ 
+     Z_Free(spritepresent);
++    I_PrecacheSounds(S_sfx, NUMSFX);
+ }
+ 
+ 

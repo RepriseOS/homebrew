@@ -1,0 +1,20 @@
+The menu passes the center of the row. Center its system font by its actual height.
+
+--- a/h.j
++++ b/h.j
+@@ -251,7 +251,14 @@
+ 
+ .method public final [127] : [116]
+     .attribute [121] .code stack 5 locals 7
+-L0:     iinc 4 -12
++L0:     iload 4
++        aload_0
++        getfield [17]
++        invokevirtual [48]
++        iconst_1
++        ishr
++        isub
++        istore 4
+ L3:     aload_0
+ L4:     aload_2
+ L5:     invokevirtual [25]

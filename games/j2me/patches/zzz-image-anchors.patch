@@ -1,0 +1,138 @@
+--- a/classlib/src/javax/microedition/lcdui/Graphics.java
++++ b/classlib/src/javax/microedition/lcdui/Graphics.java
+@@ -247,41 +247,10 @@
+                 && (v == TOP || v == BOTTOM || v == VCENTER);
+     }
+ 
+-    public void drawImage(Image img, int x, int y, int anchor) {
+-        if (img == null) {
+-            throw new NullPointerException();
+-        }
+-        if (anchor == 0 || anchor == (TOP | LEFT)) {
+-            drawRegion0(img, 0, 0, img.width, img.height, 0, x, y);
+-            return;
+-        }
+-        if (!validImageAnchor(anchor)) {
+-            throw new IllegalArgumentException();
+-        }
+-        drawRegion0(img, 0, 0, img.width, img.height, 0,
+-                anchorX(x, img.width, anchor), anchorY(y, img.height, anchor));
+-    }
+-
+-    public void drawRegion(Image src, int x_src, int y_src, int width, int height,
+-                           int transform, int x_dest, int y_dest, int anchor) {
+-        if (src == null) {
+-            throw new NullPointerException();
+-        }
+-        if (src.pixels == target.pixels) {
+-            throw new IllegalArgumentException("source and destination are the same image");
+-        }
+-        if (transform >= 0 && transform <= 7 && (anchor == 0 || anchor == (TOP | LEFT))) {
+-            drawRegion0(src, x_src, y_src, width, height, transform, x_dest, y_dest);
+-            return;
+-        }
+-        if (transform < 0 || transform > 7 || !validImageAnchor(anchor)) {
+-            throw new IllegalArgumentException();
+-        }
+-        int dw = transform >= 4 ? height : width;
+-        int dh = transform >= 4 ? width : height;
+-        drawRegion0(src, x_src, y_src, width, height, transform,
+-                anchorX(x_dest, dw, anchor), anchorY(y_dest, dh, anchor));
+-    }
++    public native void drawImage(Image img, int x, int y, int anchor);
++
++    public native void drawRegion(Image src, int sx, int sy, int width, int height,
++                                  int transform, int x, int y, int anchor);
+ 
+     private native void drawRegion0(Image src, int sx, int sy, int w, int h, int transform, int x, int y);
+ 
+--- a/src/midp/natives_lcdui.c
++++ b/src/midp/natives_lcdui.c
+@@ -249,6 +249,39 @@
+     return NATIVE_OK;
+ }
+ 
++static bool image_anchor(Thread *t, unsigned anchor)
++{
++    if (!anchor || anchor == 20) return true;
++    unsigned h = anchor & 13, v = anchor & 50;
++    if (anchor < 64 && h && !(h & (h - 1)) && v && !(v & (v - 1))) return true;
++    vm_throw_new(t, "java/lang/IllegalArgumentException", NULL);
++    return false;
++}
++
++static void anchor_position(unsigned anchor, int w, int h, jint *x, jint *y)
++{
++    if (anchor & 8) *x = (uint32_t)*x - w;
++    if (anchor & 1) *x = (uint32_t)*x - w / 2;
++    if (anchor & 32) *y = (uint32_t)*y - h;
++    if (anchor & 2) *y = (uint32_t)*y - h / 2;
++}
++
++static int G_drawImage(Thread *t, Slot *args, Slot *ret)
++{
++    if (!args[1].ref) {
++        NPE(t);
++        return NATIVE_OK;
++    }
++    if (!image_anchor(t, A(4))) return NATIVE_OK;
++    G_BEGIN();
++    Surface src;
++    image_surface(args[1].ref, &src);
++    jint dx = (uint32_t)A(2) + x.tx, dy = (uint32_t)A(3) + x.ty;
++    anchor_position(A(4), src.w, src.h, &dx, &dy);
++    gfx_blit(&x.s, &x.c, &src, 0, 0, src.w, src.h, 0, dx, dy);
++    return NATIVE_OK;
++}
++
+ /* drawRegion0(Image src, int sx, int sy, int w, int h, int transform,
+  *             int x, int y): destination top-left */
+ static int G_drawRegion0(Thread *t, Slot *args, Slot *ret)
+@@ -257,12 +290,37 @@
+     Surface src;
+     image_surface(args[1].ref, &src);
+     int sx = A(2), sy = A(3), w = A(4), h = A(5);
+-    if (sx < 0 || sy < 0 || w < 0 || h < 0 || sx + w > src.w || sy + h > src.h) {
++    if (sx < 0 || sy < 0 || w < 0 || h < 0 || w > src.w || h > src.h || sx > src.w - w || sy > src.h - h) {
+         vm_throw_new(t, "java/lang/IllegalArgumentException", "region exceeds image bounds");
+         return NATIVE_OK;
+     }
+     gfx_blit(&x.s, &x.c, &src, sx, sy, w, h, A(6), A(7) + x.tx, A(8) + x.ty);
+     return NATIVE_OK;
++}
++
++static int G_drawRegion(Thread *t, Slot *args, Slot *ret)
++{
++    init_fields();
++    Object *src = args[1].ref, *target = GET_REF(args[0].ref, F.g_target);
++    if (!src || !target) {
++        NPE(t);
++        return NATIVE_OK;
++    }
++    if (GET_REF(src, F.img_pixels) == GET_REF(target, F.img_pixels)) {
++        vm_throw_new(t, "java/lang/IllegalArgumentException", "source and destination are the same image");
++        return NATIVE_OK;
++    }
++    unsigned transform = A(6), anchor = A(9);
++    if (transform > 7) {
++        vm_throw_new(t, "java/lang/IllegalArgumentException", NULL);
++        return NATIVE_OK;
++    }
++    if (!image_anchor(t, anchor)) return NATIVE_OK;
++    if (anchor && anchor != 20) {
++        int w = A(4), h = A(5);
++        anchor_position(anchor, transform < 4 ? w : h, transform < 4 ? h : w, &A(7), &A(8));
++    }
++    return G_drawRegion0(t, args, ret);
+ }
+ 
+ /* copyArea0(int sx, int sy, int w, int h, int dx, int dy): untranslated
+@@ -610,6 +668,8 @@
+     {G, "fillTriangle", NULL, G_fillTriangle},
+     {G, "drawString0", NULL, G_drawString0},
+     {G, "drawChars0", NULL, G_drawChars0},
++    {G, "drawImage", NULL, G_drawImage},
++    {G, "drawRegion", NULL, G_drawRegion},
+     {G, "drawRegion0", NULL, G_drawRegion0},
+     {G, "copyArea0", NULL, G_copyArea0},
+     {G, "drawRGB0", NULL, G_drawRGB0},

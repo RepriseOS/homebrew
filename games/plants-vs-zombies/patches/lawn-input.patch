@@ -1,0 +1,15 @@
+Translate wheel movement and sun collection before the E71 lawn handles input.
+
+--- a/be.j
++++ b/be.j
+@@ -70,6 +70,10 @@
+ 
+ .method static [229] : [219]
+     .attribute [222] .code stack 6 locals 11
++        aload_0
++        iload_1
++        invokestatic Method WheelControls lawnInput ([II)I
++        istore_1
+ L0:     iload_1
+ L1:     ifne L5
+ L4:     return

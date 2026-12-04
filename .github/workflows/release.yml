@@ -1,0 +1,74 @@
+name: Release homebrew
+on:
+  push:
+    tags: ['*/v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      LAB: ${{ github.workspace }}/.sdk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: RepriseOS/repriseos
+          ref: 0ac3e08b5e279c2e32a323e3e12d3089e49247c2
+          path: .sdk
+          persist-credentials: false
+          sparse-checkout: eapp-sdk
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: toolchain
+        with:
+          path: .sdk/toolchains/rockbox-arm
+          key: rockbox-arm-${{ runner.arch }}-${{ hashFiles('.sdk/dependencies.lock') }}
+      - name: Build pinned ARM compiler
+        if: steps.toolchain.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bison flex texinfo libtool-bin autoconf automake
+          git init "$RUNNER_TEMP/rockbox"
+          git -C "$RUNNER_TEMP/rockbox" fetch --depth=1 https://github.com/Rockbox/rockbox.git "$(jq -r .rockbox.commit "$LAB/dependencies.lock")"
+          git -C "$RUNNER_TEMP/rockbox" checkout --detach FETCH_HEAD
+          mkdir -p "$LAB/toolchains"
+          "$RUNNER_TEMP/rockbox/tools/rockboxdev.sh" --target=a \
+            --prefix="$LAB/toolchains/rockbox-arm" --makeflags=-j8 \
+            --builddir="$RUNNER_TEMP/arm-build" --dlwhere="$RUNNER_TEMP/arm-downloads"
+      - name: Install game build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick ffmpeg zip unzip default-jre-headless
+      - name: Build tagged game
+        id: package
+        env:
+          MAGICK: convert
+          TAG: ${{ github.ref_name }}
+        run: python3 tools/release.py "$TAG"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: package
+          path: ${{ steps.package.outputs.asset }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: package
+          path: release
+      - name: Publish tagged source and package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" release/*.zip --verify-tag --title "$TAG" --notes "See the game README for controls and credits."

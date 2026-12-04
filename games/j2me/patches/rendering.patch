@@ -1,0 +1,55 @@
+--- a/classlib/src/javax/microedition/lcdui/Graphics.java
++++ b/classlib/src/javax/microedition/lcdui/Graphics.java
+@@ -276,6 +276,10 @@
+         if (img == null) {
+             throw new NullPointerException();
+         }
++        if (anchor == 0 || anchor == (TOP | LEFT)) {
++            drawRegion0(img, 0, 0, img.width, img.height, 0, x, y);
++            return;
++        }
+         if (!validImageAnchor(anchor)) {
+             throw new IllegalArgumentException();
+         }
+@@ -290,6 +294,10 @@
+         }
+         if (src.pixels == target.pixels) {
+             throw new IllegalArgumentException("source and destination are the same image");
++        }
++        if (transform >= 0 && transform <= 7 && (anchor == 0 || anchor == (TOP | LEFT))) {
++            drawRegion0(src, x_src, y_src, width, height, transform, x_dest, y_dest);
++            return;
+         }
+         if (transform < 0 || transform > 7 || !validImageAnchor(anchor)) {
+             throw new IllegalArgumentException();
+--- a/src/midp/gfx.c
++++ b/src/midp/gfx.c
+@@ -295,18 +295,19 @@
+         int u = u0 + ux * ddx + uy * ddy;
+         int v = v0 + vx * ddx + vy * ddy;
+         uint16_t *out = dst->px + y * dst->w + x1;
+-        for (int x = x1; x < x2; x++, u += ux, v += vx, out++) {
+-            int si = (sy + v) * sstride + sx + u;
+-            uint16_t p = spx[si];
+-            if (src->alpha && !tmp) {
+-                uint8_t a = src->alpha[si];
++        int si = (sy + v) * sstride + sx + u;
++        int step = ux + vx * sstride;
++        if (src->alpha && !tmp) {
++            for (int x = x1; x < x2; x++, si += step, out++) {
++                unsigned a = src->alpha[si];
+                 if (a == 255)
+-                    *out = p;
++                    *out = spx[si];
+                 else if (a)
+-                    *out = gfx_blend(*out, p, a);
+-            } else {
+-                *out = p;
++                    *out = gfx_blend(*out, spx[si], a);
+             }
++        } else {
++            for (int x = x1; x < x2; x++, si += step)
++                *out++ = spx[si];
+         }
+     }
+     free(tmp);

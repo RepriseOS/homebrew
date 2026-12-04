@@ -1,0 +1,30 @@
+--- a/ce.j
++++ b/ce.j
+@@ -16,7 +16,19 @@
+ .end method
+ 
+ .method static [60] : [47]
+-    .attribute [51] .code stack 8 locals 21
++    .attribute [51] .code stack 9 locals 21
++        aload_0
++        iload 1
++        iload 2
++        iload 3
++        iload 4
++        iload 5
++        iload 6
++        iload 7
++        iload 8
++        invokestatic Method ce drawLayers (Ljavax/microedition/lcdui/Graphics;IIIIIIIZ)Z
++        ifeq L0
++        return
+ L0:     iload_1
+ L1:     iconst_3
+ L2:     imul
+@@ -249,4 +261,6 @@
+ .const [71] = Utf8 z
+ .const [72] = Utf8 StackMap
+ .const [73] = Utf8 javax/microedition/lcdui/Graphics
++.method private static native drawLayers : (Ljavax/microedition/lcdui/Graphics;IIIIIIIZ)Z
++.end method
+ .end class

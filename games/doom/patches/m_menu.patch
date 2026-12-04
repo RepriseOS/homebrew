@@ -1,0 +1,70 @@
+--- m_menu.c
++++ m_menu.c
+@@ -52,6 +52,7 @@
+ #include "s_sound.h"
+ 
+ #include "doomstat.h"
++#include "doom_saves.h"
+ 
+ // Data.
+ #include "sounds.h"
+@@ -510,7 +511,7 @@
+     {
+         M_StringCopy(name, P_SaveGameFile(i), sizeof(name));
+ 
+-	handle = fopen(name, "rb");
++	handle = doom_read_slot(name);
+         if (handle == NULL)
+         {
+             M_StringCopy(savegamestrings[i], EMPTYSTRING, SAVESTRINGSIZE);
+@@ -518,7 +519,7 @@
+             continue;
+         }
+ 	fread(&savegamestrings[i], 1, SAVESTRINGSIZE, handle);
+-	fclose(handle);
++	doom_close_slot(handle);
+ 	LoadMenu[i].status = 1;
+     }
+ }
+@@ -634,14 +635,11 @@
+ //
+ void M_SaveSelect(int choice)
+ {
+-    // we are going to be intercepting all chars
+-    saveStringEnter = 1;
+-    
+-    saveSlot = choice;
+-    M_StringCopy(saveOldString,savegamestrings[choice], SAVESTRINGSIZE);
+-    if (!strcmp(savegamestrings[choice], EMPTYSTRING))
+-	savegamestrings[choice][0] = 0;
+-    saveCharIndex = strlen(savegamestrings[choice]);
++    if (gamemode == commercial)
++        M_snprintf(savegamestrings[choice], SAVESTRINGSIZE, "MAP%02d", gamemap);
++    else
++        M_snprintf(savegamestrings[choice], SAVESTRINGSIZE, "E%dM%d", gameepisode, gamemap);
++    M_DoSave(choice);
+ }
+ 
+ //
+@@ -1638,7 +1636,8 @@
+ 	if (messageRoutine)
+ 	    messageRoutine(key);
+ 
+-	menuactive = false;
++        if (key != key_menu_abort && key != KEY_ESCAPE)
++            menuactive = false;
+ 	S_StartSound(NULL,sfx_swtchx);
+ 	return true;
+     }
+@@ -1858,6 +1857,11 @@
+ 	    itemOn = currentMenu->lastOn;
+ 	    S_StartSound(NULL,sfx_swtchn);
+ 	}
++        else
++        {
++            M_ClearMenus();
++            S_StartSound(NULL, sfx_swtchx);
++        }
+ 	return true;
+     }
+ 

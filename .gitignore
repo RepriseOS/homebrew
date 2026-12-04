@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+build/
+vendor/
+*.wad
+*.WAD
+*.jar
+*.img
+*.elf
+*.eapp

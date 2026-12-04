@@ -1,0 +1,51 @@
+name: Homebrew catalog
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '29 */5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 tools/catalog.py
+
+  publish:
+    needs: preview
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: publish-homebrew-catalog
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Resolve approved releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/catalog.py --released
+      - name: Update catalog branch
+        run: |
+          out="$RUNNER_TEMP/catalog"
+          ref=$(git ls-remote --heads origin refs/heads/catalog)
+          if [[ -n "$ref" ]]; then
+            git fetch --depth=1 origin refs/heads/catalog
+            git worktree add --detach "$out" FETCH_HEAD
+          else
+            git worktree add --detach "$out" HEAD
+            git -C "$out" switch --orphan catalog
+          fi
+          cp build/catalog-v1.json "$out/"
+          git -C "$out" add catalog-v1.json
+          if ! git -C "$out" diff --cached --quiet; then
+            git -C "$out" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore: refresh homebrew catalog'
+            git -C "$out" push origin HEAD:refs/heads/catalog
+          fi

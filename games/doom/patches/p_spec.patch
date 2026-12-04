@@ -1,0 +1,31 @@
+--- p_spec.c
++++ p_spec.c
+@@ -22,7 +22,10 @@
+ 
+ 
+ #include <stdlib.h>
++#include <string.h>
+ 
++#include "doom_port.h"
++
+ #include "doomdef.h"
+ #include "doomstat.h"
+ 
+@@ -139,6 +142,17 @@
+ extern  line_t*	linespeciallist[MAXLINEANIMS];
+ 
+ 
++
++void doom_mark_animation_frames(char *present, int count, int textures)
++{
++    for (const anim_t *anim = anims; anim < lastanim; ++anim) {
++        if ((int)anim->istexture != textures || anim->basepic < 0 || anim->picnum >= count)
++            continue;
++        char *frames = present + anim->basepic;
++        if (memchr(frames, 1, anim->numpics))
++            memset(frames, 1, anim->numpics);
++    }
++}
+ 
+ void P_InitPicAnims (void)
+ {

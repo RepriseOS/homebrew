@@ -1,0 +1,15 @@
+Let Menu put away a seed or shovel before opening the pause screen.
+
+--- a/au.j
++++ b/au.j
+@@ -52,6 +52,10 @@
+ 
+ .method protected final [143] : [97]
+     .attribute [111] .code stack 1 locals 2
++        iload_1
++        invokestatic Method WheelControls cancelSelection (I)Z
++        ifeq L0
++        return
+ L0:     iload_1
+ L1:     invokestatic [46]
+ L4:     return

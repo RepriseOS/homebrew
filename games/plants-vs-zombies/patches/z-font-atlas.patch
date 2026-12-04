@@ -1,0 +1,41 @@
+--- a/ai.j
++++ b/ai.j
+@@ -146,6 +146,14 @@
+ 
+ .method public static [101] : [84]
+     .attribute [95] .code stack 3 locals 4
++        iload_0
++        iload_1
++        invokestatic Method ai glyphWidth (CI)I
++        dup
++        iflt LslowWidth
++        ireturn
++LslowWidth:
++        pop
+ L0:     iconst_0
+ L1:     istore_2
+ L2:     iload_0
+@@ -177,6 +185,14 @@
+ 
+ .method public static [101] : [90]
+     .attribute [95] .code stack 7 locals 10
++        aload_0
++        iload_1
++        iload_2
++        iload_3
++        iload 4
++        invokestatic Method ai drawGlyph (Ljavax/microedition/lcdui/Graphics;CIII)Z
++        ifeq L0
++        return
+ L0:     iload_1
+ L1:     iload 4
+ L3:     invokestatic [23]
+@@ -391,4 +407,8 @@
+ .const [130] = Utf8 setClip
+ .const [131] = Utf8 toUpperCase
+ .const [132] = Utf8 StackMap
++.method private static native glyphWidth : (CI)I
++.end method
++.method private static native drawGlyph : (Ljavax/microedition/lcdui/Graphics;CIII)Z
++.end method
+ .end class

@@ -1,0 +1,19 @@
+# RepriseOS homebrew
+
+Games and apps for the RepriseOS Homebrew extension.
+
+| [![Doom gameplay](games/doom/screenshots/gameplay.png)](games/doom/)<br>[Doom](games/doom/) | [![Gravity Defied gameplay](games/gravity-defied/screenshots/gameplay.png)](games/gravity-defied/)<br>[Gravity Defied](games/gravity-defied/) | [![Bounce gameplay](games/bounce/screenshots/gameplay.png)](games/bounce/)<br>[Bounce](games/bounce/) | [![Diamond Rush gameplay](games/diamond-rush/screenshots/gameplay.png)](games/diamond-rush/)<br>[Diamond Rush](games/diamond-rush/) |
+|:---:|:---:|:---:|:---:|
+| [![Sonic Unleashed gameplay](games/sonic-unleashed/screenshots/gameplay.png)](games/sonic-unleashed/)<br>[Sonic Unleashed](games/sonic-unleashed/) | [![Block Breaker Deluxe 2 gameplay](games/block-breaker-deluxe-2/screenshots/gameplay.png)](games/block-breaker-deluxe-2/)<br>[Block Breaker Deluxe 2](games/block-breaker-deluxe-2/) | [![Worms 2007 gameplay](games/worms-2007/screenshots/gameplay.png)](games/worms-2007/)<br>[Worms 2007](games/worms-2007/) | [![Plants vs. Zombies gameplay](games/plants-vs-zombies/screenshots/gameplay.png)](games/plants-vs-zombies/)<br>[Plants vs. Zombies](games/plants-vs-zombies/) |
+
+## Install
+
+Enable the Homebrew extension. Extract a release ZIP at the root of the iPod, or copy a built game folder into `/Reprise/Games/`. Eject the iPod and open **Extras → Games**. Game saves live separately under `/Reprise/Data/Games/`.
+
+## Build
+
+Place the [RepriseOS checkout](https://github.com/RepriseOS/repriseos) beside this repository as `osos-lab/`, with its ARM toolchain installed. To use another location, export `LAB` as the absolute path to the checkout. Use Python 3.11 or later.
+
+Run `python3.11 tools/release.py <game>/v<version>` to build the same ZIP as the tag workflow. For example, `bounce/v0.1` writes `games/bounce/build/release/bounce.zip`. Doom packages both Freedoom phases. Each Java ME ZIP includes its handset game data and Java runtime. See the [Java ME build tools](games/j2me/README.md).
+
+The [catalog submission and release guide](catalog/README.md) covers first-party releases and third-party submissions.

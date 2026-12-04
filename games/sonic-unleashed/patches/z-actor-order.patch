@@ -1,0 +1,23 @@
+--- a/i.j
++++ b/i.j
+@@ -11629,6 +11629,11 @@
+ 
+ .method private static [1648] : [1304]
+     .attribute [1420] .code stack 4 locals 3
++        getstatic [308]
++        getstatic [497]
++        invokestatic Method i sortActors ([Lg;I)Z
++        ifeq L0
++        return
+ L0:     iconst_0
+ L1:     istore_0
+ L2:     iload_0
+@@ -19788,6 +19793,8 @@
+ .const [1684] = Utf8 z
+ .const [1685] = Utf8 StackMap
+ .const [1686] = Utf8 java/lang/Object
++.method private static native sortActors : ([Lg;I)Z
++.end method
+ .method private static native skipDormant : (I)I
+ .end method
+ .end class

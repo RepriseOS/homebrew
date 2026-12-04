@@ -1,0 +1,107 @@
+--- a/classlib/src/nanojava/Storage.java
++++ b/classlib/src/nanojava/Storage.java
+@@ -1,21 +1,92 @@
+ package nanojava;
+ 
+-/**
+- * Persistent key/value blobs in the platform's data directory. Writes are
+- * atomic per key. Used by javax.microedition.rms.
+- */
++import java.io.*;
++import java.util.Hashtable;
++import java.util.Enumeration;
++
++/** Keep the suite's keys and records together in one snapshot. */
+ public final class Storage {
+-    private Storage() {
++    private static Hashtable records;
++    private static native byte[] loadFile();
++    private static native void saveFile(byte[] bytes);
++    public static native void saveFailed();
++    private static boolean batching;
++
++    private static void load() {
++        if (records != null) return;
++        Hashtable loaded = new Hashtable();
++        byte[] file = loadFile();
++        if (file != null) {
++            try {
++                DataInputStream in = new DataInputStream(new ByteArrayInputStream(file));
++                while (in.available() > 0) {
++                    String key = in.readUTF();
++                    int size = in.readInt();
++                    if (size < 0 || size > in.available()) throw new IOException();
++                    byte[] data = new byte[size];
++                    in.readFully(data);
++                    loaded.put(key, data);
++                }
++            } catch (IOException e) {
++                throw new IllegalStateException("Invalid record store");
++            }
++        }
++        records = loaded;
+     }
+ 
+-    /** Returns the stored bytes, or null if the key does not exist. */
+-    public static native byte[] read(String key);
++    /** Publish the score and newly unlocked tracks as one snapshot. */
++    public static synchronized void transaction(Runnable changes) {
++        load();
++        batching = true;
++        try {
++            changes.run();
++            persist();
++        } catch (Throwable failure) {
++            saveFailed();
++        } finally {
++            batching = false;
++        }
++    }
+ 
+-    /** Stores data under key, replacing any previous value. */
+-    public static native boolean write(String key, byte[] data);
++    private static void persist() {
++        try {
++            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
++            DataOutputStream out = new DataOutputStream(bytes);
++            for (Enumeration keys = records.keys(); keys.hasMoreElements();) {
++                String name = (String) keys.nextElement();
++                byte[] data = (byte[]) records.get(name);
++                out.writeUTF(name);
++                out.writeInt(data.length);
++                out.write(data);
++            }
++            saveFile(bytes.toByteArray());
++        } catch (IOException failure) {
++            saveFailed();
++        }
++    }
+ 
+-    public static native boolean delete(String key);
++    private static boolean update(String key, byte[] value) {
++        load();
++        if (value != null) {
++            records.put(key, value);
++        } else if (records.remove(key) == null) {
++            return false;
++        }
++        if (!batching) persist();
++        return true;
++    }
+ 
+-    /** All existing keys. */
+-    public static native String[] list();
++    public static synchronized byte[] read(String key) {
++        load();
++        return (byte[])records.get(key);
++    }
++    public static synchronized boolean write(String key, byte[] data) { return update(key, data); }
++    public static synchronized boolean delete(String key) { return update(key, null); }
++    public static synchronized String[] list() {
++        load();
++        String[] result = new String[records.size()];
++        Enumeration keys = records.keys();
++        for (int i = 0; i < result.length; i++) result[i] = (String) keys.nextElement();
++        return result;
++    }
+ }

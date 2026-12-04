@@ -1,0 +1,122 @@
+Give the pause menu Main as its parent, register Back on all screens,
+and save a pending high score when leaving the name prompt. Padding keeps
+the original CLDC StackMap offsets valid.
+
+--- a/m.j
++++ b/m.j
+@@ -966,5 +966,5 @@
+ L1340:  getfield [334]
+ L1343:  aload_0
+-L1344:  getfield [339]
++L1344:  getfield Field m F Le;
+ L1347:  aconst_null
+ L1348:  invokespecial [526]
+@@ -2568,5 +2568,5 @@
+ L1002:  getfield [345]
+ L1005:  iconst_0
+-L1006:  invokevirtual [453]
++L1006:  invokestatic Method MenuBack showSavedResult (Lm;Le;Z)V
+ L1009:  return
+ L1010:  
+@@ -2791,5 +2791,5 @@
+ L403:   aload_0
+ L404:   getfield [389]
+-L407:   invokevirtual [527]
++L407:   invokestatic Method MenuBack addScoreConfirmation (Le;Lj;)V
+ L410:   aload_0
+ L411:   getfield [345]
+@@ -3223,12 +3223,20 @@
+ L36:    ifnull L70
+ L39:    aload_0
+-L40:    getfield [336]
+-L43:    aload_0
+-L44:    getfield [346]
+-L47:    if_acmpne L58
+-L50:    aload_0
+-L51:    getfield [334]
+-L54:    invokevirtual [503]
+-L57:    return
++L40:    invokestatic Method MenuBack beforeBack (Lm;)V
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
+ L58:    aload_0
+ L59:    dup
+@@ -3260,12 +3268,20 @@
+ L8:     getfield [337]
+ L11:    invokevirtual [553]
+-L14:    aload_1
+-L15:    aload_0
+-L16:    getfield [338]
+-L19:    if_acmpeq L48
+-L22:    aload_1
+-L23:    aload_0
+-L24:    getfield [345]
+-L27:    if_acmpeq L48
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
+ L30:    aload_1
+ L31:    ifnull L48
+@@ -4760,14 +4776,26 @@
+ .method public [919] : [621]
+     .attribute [702] .code stack 2 locals 1
+-L0:     aload_0
+-L1:     getfield [336]
+-L4:     aload_0
+-L5:     getfield [338]
+-L8:     if_acmpeq L43
+-L11:    aload_0
+-L12:    getfield [336]
+-L15:    aload_0
+-L16:    getfield [345]
+-L19:    if_acmpeq L43
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
++        nop
+ L22:    aload_0
+ L23:    getfield [336]

@@ -1,0 +1,48 @@
+--- s_sound.c
++++ s_sound.c
+@@ -115,8 +115,6 @@
+ {  
+     int i;
+ 
+-    I_PrecacheSounds(S_sfx, NUMSFX);
+-
+     S_SetSfxVolume(sfxVolume);
+     S_SetMusicVolume(musicVolume);
+ 
+@@ -188,6 +186,8 @@
+ //  determines music if any, changes music.
+ //
+ 
++static musicinfo_t episode4[9];
++
+ void S_Start(void)
+ {
+     int cnum;
+@@ -233,7 +233,15 @@
+         }
+         else
+         {
+-            mnum = spmus[gamemap-1];
++            char name[9];
++            M_snprintf(name, sizeof(name), "D_E4M%d", gamemap);
++            int lump = W_CheckNumForName(name);
++            if (lump >= 0) {
++                episode4[gamemap-1].lumpnum = lump;
++                mnum = NUMMUSIC + gamemap - 1;
++            } else {
++                mnum = spmus[gamemap-1];
++            }
+         }
+     }        
+ 
+@@ -613,7 +621,9 @@
+         musicnum = mus_introa;
+     }
+ 
+-    if (musicnum <= mus_None || musicnum >= NUMMUSIC)
++    if (musicnum >= NUMMUSIC && musicnum < NUMMUSIC + 9)
++        music = &episode4[musicnum - NUMMUSIC];
++    else if (musicnum <= mus_None || musicnum >= NUMMUSIC)
+     {
+         I_Error("Bad music number %d", musicnum);
+     }
