@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "reprise-doom",
+      "name": "Doom",
+      "kind": "game",
+      "repo": "RepriseOS/homebrew",
+      "path": "games/doom",
+      "distribution": "package",
+      "tag_prefix": "doom/v",
+      "version": null,
+      "release": null,
+      "package": null,
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/games/doom",
+      "screenshots": [
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/games/doom/screenshots/gameplay.png"
+      ]
+    },
+    {
+      "id": "gravity-defied",
+      "name": "Gravity Defied",
+      "kind": "game",
+      "repo": "RepriseOS/homebrew",
+      "path": "games/gravity-defied",
+      "distribution": "package",
+      "tag_prefix": "gravity-defied/v",
+      "version": null,
+      "release": null,
+      "package": null,
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/games/gravity-defied",
+      "screenshots": [
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/games/gravity-defied/screenshots/gameplay.png"
+      ]
+    },
+    {
+      "id": "bounce",
+      "name": "Bounce",
+      "kind": "game",
+      "repo": "RepriseOS/homebrew",
+      "path": "games/bounce",
+      "distribution": "package",
+      "tag_prefix": "bounce/v",
+      "version": null,
+      "release": null,
+      "package": null,
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/games/bounce",
+      "screenshots": [
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/games/bounce/screenshots/gameplay.png"
+      ]
+    },
+    {
+      "id": "diamond-rush",
+      "name": "Diamond Rush",
+      "kind": "game",
+      "repo": "RepriseOS/homebrew",
+      "path": "games/diamond-rush",
+      "distribution": "package",
+      "tag_prefix": "diamond-rush/v",
+      "version": null,
+      "release": null,
+      "package": null,
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/games/diamond-rush",
+      "screenshots": [
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/games/diamond-rush/screenshots/gameplay.png"
+      ]
+    },
+    {
+      "id": "sonic-unleashed",
+      "name": "Sonic Unleashed",
+      "kind": "game",
+      "repo": "RepriseOS/homebrew",
+      "path": "games/sonic-unleashed",
+      "distribution": "package",
+      "tag_prefix": "sonic-unleashed/v",
+      "version": null,
+      "release": null,
+      "package": null,
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/games/sonic-unleashed",
+      "screenshots": [
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/games/sonic-unleashed/screenshots/gameplay.png"
+      ]
+    },
+    {
+      "id": "block-breaker-deluxe-2",
+      "name": "Block Breaker Deluxe 2",
+      "kind": "game",
+      "repo": "RepriseOS/homebrew",
+      "path": "games/block-breaker-deluxe-2",
+      "distribution": "package",
+      "tag_prefix": "block-breaker-deluxe-2/v",
+      "version": null,
+      "release": null,
+      "package": null,
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/games/block-breaker-deluxe-2",
+      "screenshots": [
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/games/block-breaker-deluxe-2/screenshots/gameplay.png"
+      ]
+    },
+    {
+      "id": "worms-2007",
+      "name": "Worms 2007",
+      "kind": "game",
+      "repo": "RepriseOS/homebrew",
+      "path": "games/worms-2007",
+      "distribution": "package",
+      "tag_prefix": "worms-2007/v",
+      "version": null,
+      "release": null,
+      "package": null,
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/games/worms-2007",
+      "screenshots": [
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/games/worms-2007/screenshots/gameplay.png"
+      ]
+    },
+    {
+      "id": "plants-vs-zombies",
+      "name": "Plants vs. Zombies",
+      "kind": "game",
+      "repo": "RepriseOS/homebrew",
+      "path": "games/plants-vs-zombies",
+      "distribution": "package",
+      "tag_prefix": "plants-vs-zombies/v",
+      "version": null,
+      "release": null,
+      "package": null,
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/games/plants-vs-zombies",
+      "screenshots": [
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/games/plants-vs-zombies/screenshots/gameplay.png"
+      ]
+    }
+  ]
+}
