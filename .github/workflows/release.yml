@@ -42,7 +42,7 @@ jobs:
       - name: Install game build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick ffmpeg zip unzip default-jre-headless
+          sudo apt-get install -y imagemagick zip unzip
       - name: Build tagged game
         id: package
         env:

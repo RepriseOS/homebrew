@@ -1,0 +1,23 @@
+Pass individual wheel steps to the active lawn before the E71 held-key repeat delay.
+
+--- a/au.j
++++ b/au.j
+@@ -53,6 +53,9 @@
+ .method protected final [143] : [97]
+     .attribute [111] .code stack 1 locals 2
+         iload_1
++        invokestatic Method LawnWheel press (I)Z
++        ifne L4
++        iload_1
+         invokestatic Method WheelControls cancelSelection (I)Z
+         ifeq L0
+         return
+@@ -66,5 +69,8 @@
+ .method protected final [144] : [97]
+     .attribute [111] .code stack 1 locals 2
+ L0:     iload_1
++        invokestatic Method LawnWheel release (I)Z
++        ifne L4
++        iload_1
+ L1:     invokestatic [47]
+ L4:     return

@@ -27,7 +27,8 @@ final class WheelControls {
 
         if (be.b == 1) { // Seed bank
             int step = wheel != 0 ? wheel : rowStep;
-            if (cg.a > 0) be.a(1, (be.a + cg.a + step) % cg.a, false);
+            int next = be.a + step;
+            if (next >= 0 && next < cg.a) be.a(1, next, false);
             return 0;
         }
         if (be.b != 0 && be.b != 3) return held;

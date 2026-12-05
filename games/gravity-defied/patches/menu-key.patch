@@ -1,0 +1,63 @@
+--- a/i.j
++++ b/i.j
+@@ -3602,7 +3602,27 @@
+ .end method
+ 
+ .method protected synchronized [570] : [396]
+-    .attribute [451] .code stack 2 locals 2
++    .attribute [451] .code stack 3 locals 2
++        iload_1
++        sipush -205
++        if_icmpne L0
++        aload_0
++        getfield [180]
++        ifnull LBackDone
++        getstatic [238]
++        ifeq LPauseRace
++        aload_0
++        getfield [180]
++        invokevirtual Method m ipodBack ()V
++        return
++LPauseRace:
++        aload_0
++        aload_0
++        getfield [214]
++        aload_0
++        invokevirtual [256]
++LBackDone:
++        return
+ L0:     getstatic [238]
+ L3:     ifeq L21
+ L6:     aload_0
+--- a/m.j
++++ b/m.j
+@@ -4858,5 +4858,29 @@
+     .end code
+ .end method
++.method public ipodBack : ()V
++    .code stack 3 locals 1
++        aload_0
++        getfield [336]
++        aload_0
++        getfield [338]
++        if_acmpne LParentMenu
++        aload_0
++        getfield [334]
++        iconst_1
++        invokevirtual Method Micro destroyApp (Z)V
++        return
++LParentMenu:
++        aload_0
++        aload_0
++        getfield [337]
++        aload_0
++        getfield [334]
++        getfield [439]
++        invokevirtual Method m a (Ljavax/microedition/lcdui/Command;Ljavax/microedition/lcdui/Displayable;)V
++        return
++    .end code
++.end method
++
+ .const [1] = String [609]
+ .const [2] = String [610]
+ .const [3] = String [611]

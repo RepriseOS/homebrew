@@ -1,0 +1,29 @@
+--- a/com/nokia/mid/appl/boun/TileCanvas.j
++++ b/com/nokia/mid/appl/boun/TileCanvas.j
+@@ -361,7 +361,12 @@
+ L350:   invokevirtual [66]
+ L353:   goto L358
+ L356:   astore 6
+-L358:   return
++        aload 6
++        invokevirtual Method java/lang/Throwable printStackTrace ()V
++L358:   aload_0
++        iload_1
++        invokestatic Method com/nokia/mid/appl/boun/LevelTrace loaded (Lcom/nokia/mid/appl/boun/TileCanvas;I)V
++        return
+ L359:   
+         .attribute [194] .linenumbertable
+             L0 196
+--- a/com/nokia/mid/appl/boun/BounceCanvas.j
++++ b/com/nokia/mid/appl/boun/BounceCanvas.j
+@@ -1703,7 +1703,9 @@
+ L926:   invokevirtual [140]
+ L929:   aload_0
+ L930:   invokevirtual [114]
+-L933:   return
++L933:   aload_0
++        invokestatic Method com/nokia/mid/appl/boun/LevelTrace sample (Lcom/nokia/mid/appl/boun/BounceCanvas;)V
++        return
+ L934:   
+         .attribute [228] .linenumbertable
+             L0 465

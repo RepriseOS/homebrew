@@ -20,7 +20,7 @@
 +        ifne LloadingClock
 +        getstatic [65]
 +        bipush 50
-+        invokestatic Method nanojava/FrameClock next (JI)J
++        invokestatic Method reprise/FrameClock next (JI)J
 +        goto L157
 +LloadingClock:
 +        invokestatic [117]

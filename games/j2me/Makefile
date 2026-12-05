@@ -1,26 +1,7 @@
-PATCHES := $(sort $(wildcard patches/*.patch))
-PATCH_ID := $(shell shasum -a 256 $(PATCHES) | shasum -a 256 | cut -d' ' -f1)
-STAMP := build/nanojava/.patched-$(PATCH_ID)
-
-all: $(STAMP)
-.PHONY: all inputs
-inputs:
-	@mkdir -p vendor
-	@sh tools/inputs.sh
-
-vendor/nano.tar.gz: | inputs
-	@test -f $@
-
-$(STAMP): vendor/nano.tar.gz $(PATCHES) Makefile
-	rm -rf build/nanojava
-	mkdir -p build/nanojava
-	tar -xzf $< --strip-components=1 -C build/nanojava
-	@set -e; for p in $(PATCHES); do patch -fs -F 0 -p1 -d build/nanojava < "$$p"; done
-	touch $@
-
-.PHONY: ports
-ports: all
-	@set -e; for port in diamond-rush sonic-unleashed block-breaker-deluxe-2 worms-2007 plants-vs-zombies bounce; do $(MAKE) -C ../$$port; done
+.PHONY: all ports
+all: ports
+ports:
+	@set -e; for port in block-breaker-deluxe-2 bounce diamond-rush gravity-defied plants-vs-zombies sonic-unleashed worms-2007; do $(MAKE) -C ../$$port; done
 
 vendor/krakatau.tar.gz:
 	@mkdir -p vendor

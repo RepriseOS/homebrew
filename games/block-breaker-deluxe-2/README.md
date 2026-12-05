@@ -17,4 +17,4 @@ Keep the ball in play and clear the bricks with your paddle.
 
 ## Credits
 
-Original mobile game by Gameloft. Runs on [Nano Java](https://github.com/mostazaniikkkk/Nano-Java).
+Original mobile game by Gameloft. Runs on [phoneME](../j2me/README.md).

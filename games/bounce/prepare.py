@@ -1,5 +1,8 @@
 """Package Bounce with the handset's three OTA ringing tones as MIDI."""
+
+import os
 import struct
+import subprocess
 import sys
 import zipfile
 
@@ -10,7 +13,7 @@ def midi(data):
 
     def read(count):
         nonlocal offset
-        value = int(bits[offset:offset + count], 2)
+        value = int(bits[offset : offset + count], 2)
         offset += count
         return value
 
@@ -41,8 +44,13 @@ def midi(data):
         else:
             raise ValueError(f"unexpected ringtone command {command}")
     track.extend(b"\x00\xff\x2f\x00")
-    return (b"MThd" + struct.pack(">IHHH", 6, 0, 1, 24)
-            + b"MTrk" + struct.pack(">I", len(track)) + track)
+    return (
+        b"MThd"
+        + struct.pack(">IHHH", 6, 0, 1, 24)
+        + b"MTrk"
+        + struct.pack(">I", len(track))
+        + track
+    )
 
 
 with zipfile.ZipFile(sys.argv[1]) as source, zipfile.ZipFile(sys.argv[2], "w") as out:
@@ -51,6 +59,27 @@ with zipfile.ZipFile(sys.argv[1]) as source, zipfile.ZipFile(sys.argv[2], "w") a
         if entry.filename.startswith(("com/nokia/mid/sound/", "com/nokia/mid/ui/")):
             continue
         data = source.read(entry)
+        if entry.filename == "icons/objects_nm.png":
+            # The game composites these opaque 12x12 tiles directly onto the sky.
+            command = [os.environ.get("MAGICK", "magick"), "png:-"]
+            for x, y in ((0, 4), (3, 4), (3, 3), (1, 3)):
+                command.extend(
+                    [
+                        "-region",
+                        f"12x12+{12 * x}+{12 * y}",
+                        "-fill",
+                        "#b0e0f0",
+                        "-opaque",
+                        "#a2d3e3",
+                        "+region",
+                    ]
+                )
+            data = subprocess.run(
+                [*command, "-strip", "PNG32:-"],
+                input=data,
+                stdout=subprocess.PIPE,
+                check=True,
+            ).stdout
         out.writestr(entry, data)
         if entry.filename.endswith(".ott"):
             out.writestr(entry.filename + ".mid", midi(data))

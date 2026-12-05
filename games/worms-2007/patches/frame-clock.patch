@@ -1,0 +1,22 @@
+--- a/Coral/a.j
++++ b/Coral/a.j
+@@ -316,16 +316,9 @@
+ L58:    ifeq L65
+ L61:    aload_0
+ L62:    invokevirtual [50]
+-L65:    invokestatic [64]
+-L68:    invokestatic [52]
+-L71:    getstatic [24]
+-L74:    lsub
+-L75:    getstatic [23]
+-L78:    lcmp
+-L79:    ifgt L85
+-L82:    goto L65
+-L85:    ldc2_w [101]
+-L88:    invokestatic [62]
++L65:    getstatic [24]
++        getstatic [23]
++        invokestatic Method Coral/FramePacer waitForFrame (JJ)V
+ L91:    invokestatic [52]
+ L94:    getstatic [24]
+ L97:    lsub

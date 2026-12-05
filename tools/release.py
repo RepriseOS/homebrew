@@ -21,12 +21,12 @@ def build(tag):
         raise ValueError(f"No packaged first-party game matches {tag}")
 
     port = ROOT / entry["path"]
-    setup_mode = "--freedoom-only" if port == ROOT / "games/doom" else "--newlib-only"
-    subprocess.run(
-        [sys.executable, ROOT / "games/doom/setup.py", "--jobs", "8", setup_mode],
-        check=True,
-    )
-    subprocess.run(["make", "-j8", "release"], cwd=port, check=True)
+    if port == ROOT / "games/doom":
+        subprocess.run(
+            [sys.executable, port / "setup.py", "--jobs", "8", "--freedoom-only"],
+            check=True,
+        )
+    subprocess.run(["make", "-j8", "release", "PROFILE=0"], cwd=port, check=True)
 
     package_id = entry["id"]
     asset = port / "build/release" / f"{package_id}.zip"

@@ -1,0 +1,114 @@
+Use the handset list movement, including disabled rows and wrapping, for wheel detents.
+
+--- a/i.j
++++ b/i.j
+@@ -5780,7 +5780,19 @@
+ .end method
+ 
+ .method private static [1656] : [1294]
+-    .attribute [1420] .code stack 3 locals 1
++    .code stack 1 locals 0
++        iconst_1
++        putstatic Field RepriseSonic wheelMenu Z
++        iconst_0
++        invokestatic Method i repriseMenuMove (I)V
++        return
++    .end code
++.end method
++
++.method static repriseMenuMove : (I)V
++    .attribute [1420] .code stack 3 locals 2
++        iload_0
++        istore_1
+ L0:     iconst_0
+ L1:     putstatic [486]
+ L4:     iconst_0
+@@ -5803,7 +5815,11 @@
+ L39:    getstatic [486]
+ L42:    ifne L46
+ L45:    return
+-L46:    sipush 1028
++L46:    iload_1
++        iflt L56
++        iload_1
++        ifgt L137
++        sipush 1028
+ L49:    iconst_0
+ L50:    invokestatic [655]
+ L53:    ifeq L137
+@@ -5844,7 +5860,11 @@
+ L130:   if_icmpeq L56
+ L133:   iconst_1
+ L134:   putstatic [266]
+-L137:   sipush 2304
++L137:   iload_1
++        ifgt L147
++        iload_1
++        iflt L212
++        sipush 2304
+ L140:   iconst_0
+ L141:   invokestatic [655]
+ L144:   ifeq L212
+@@ -5881,7 +5901,6 @@
+ L209:   putstatic [266]
+ L212:   return
+ L213:   
+-        .attribute [1685] b'\x00\x0E\x00\x06\x00\x01\x01\x00\x00\x00\x21\x00\x01\x01\x00\x00\x00\x27\x00\x01\x01\x00\x00\x00\x2E\x00\x01\x01\x00\x00\x00\x38\x00\x01\x01\x00\x00\x00\x4F\x00\x01\x01\x00\x00\x00\x6C\x00\x01\x01\x00\x00\x00\x73\x00\x01\x01\x00\x01\x01\x00\x76\x00\x01\x01\x00\x00\x00\x89\x00\x01\x01\x00\x00\x00\x93\x00\x01\x01\x00\x00\x00\xB0\x00\x01\x01\x00\x00\x00\xC1\x00\x01\x01\x00\x00\x00\xD4\x00\x01\x01\x00\x00'
+     .end code
+ .end method
+ 
+@@ -12589,6 +12608,13 @@
+ 
+ .method protected final [1642] : [1304]
+     .attribute [1420] .code stack 2 locals 2
++        iload_1
++        iconst_1
++        invokestatic Method RepriseSonic wheelKey (IZ)I
++        dup
++        istore_1
++        ifne L0
++        return
+ L0:     getstatic [332]
+ L3:     iload_1
+ L4:     invokestatic [706]
+@@ -12608,6 +12634,13 @@
+ 
+ .method protected final [1643] : [1304]
+     .attribute [1420] .code stack 4 locals 2
++        iload_1
++        iconst_0
++        invokestatic Method RepriseSonic wheelKey (IZ)I
++        dup
++        istore_1
++        ifne L0
++        return
+ L0:     getstatic [261]
+ L3:     getstatic [338]
+ L6:     iload_1
+@@ -12651,7 +12684,6 @@
+ L72:    putstatic [333]
+ L75:    return
+ L76:    
+-        .attribute [1685] b'\x00\x03\x00\x17\x00\x02\x01\x01\x00\x00\x00\x2B\x00\x02\x01\x01\x00\x00\x00\x43\x00\x02\x01\x01\x00\x00'
+     .end code
+ .end method
+ 
+--- a/f.j
++++ b/f.j
+@@ -566,6 +566,8 @@
+ L17:    iconst_1
+ L18:    putstatic [68]
+ L21:    iconst_0
++        putstatic Field RepriseSonic wheelMenu Z
++        iconst_0
+ L22:    istore_2
+ L23:    iload_2
+ L24:    bipush 20
+@@ -657,7 +659,6 @@
+ L192:   putstatic [68]
+ L195:   return
+ L196:   
+-        .attribute [493] b'\x00\x0A\x00\x10\x00\x02\x07\x00\x11\x07\x00\x22\x00\x00\x00\x11\x00\x02\x07\x00\x11\x07\x00\x22\x00\x00\x00\x17\x00\x03\x07\x00\x11\x07\x00\x22\x01\x00\x00\x00\x40\x00\x03\x07\x00\x11\x07\x00\x22\x01\x00\x00\x00\x63\x00\x03\x07\x00\x11\x07\x00\x22\x01\x00\x00\x00\x69\x00\x03\x07\x00\x11\x07\x00\x22\x01\x00\x00\x00\x80\x00\x03\x07\x00\x11\x07\x00\x22\x01\x00\x00\x00\x8F\x00\x03\x07\x00\x11\x07\x00\x22\x01\x00\x00\x00\xB6\x00\x03\x07\x00\x11\x07\x00\x22\x01\x00\x01\x07\x00\x15\x00\xBB\x00\x03\x07\x00\x11\x07\x00\x22\x01\x00\x00'
+     .end code
+ .end method
+ 

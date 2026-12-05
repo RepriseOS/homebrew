@@ -1,0 +1,27 @@
+--- a/i.j
++++ b/i.j
+@@ -11629,6 +11629,24 @@
+ 
+ .method private static [1648] : [1304]
+     .attribute [1420] .code stack 4 locals 3
++        iconst_1
++        istore_0
++Lordered: iload_0
++        getstatic [497]
++        if_icmpge L73
++        getstatic [308]
++        iload_0
++        iconst_1
++        isub
++        aaload
++        getfield [240]
++        getstatic [308]
++        iload_0
++        aaload
++        getfield [240]
++        if_icmpgt L0
++        iinc 0 1
++        goto Lordered
+ L0:     iconst_0
+ L1:     istore_0
+ L2:     iload_0

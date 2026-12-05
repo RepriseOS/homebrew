@@ -1,0 +1,33 @@
+--- a/i.j
++++ b/i.j
+@@ -483,6 +483,8 @@
+ .field private [2420] [2117]
+ .field private [2421] [2117]
+ .field private [2422] [2117]
++
++.field private repriseFrameStart J
+ 
+ .method public [2104] : [2022]
+     .attribute [2108] .code stack 5 locals 3
+@@ -1689,6 +1691,12 @@
+ L161:   getfield [439]
+ L164:   ifne L153
+ L167:   aload_0
++        dup
++        getfield Field i repriseFrameStart J
++        bipush 50
++        invokestatic Method reprise/FrameClock next (JI)J
++        putfield Field i repriseFrameStart J
++        aload_0
+ L168:   invokestatic [1113]
+ L171:   putfield [682]
+         .catch [145] from L174 to L178 using L181
+@@ -1744,7 +1752,7 @@
+ L279:   ldc2_w [182]
+ L282:   invokestatic [1113]
+ L285:   aload_0
+-L286:   getfield [682]
++L286:   getfield Field i repriseFrameStart J
+ L289:   lsub
+ L290:   lsub
+ L291:   invokestatic [908]

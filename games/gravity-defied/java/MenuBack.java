@@ -3,15 +3,6 @@ public final class MenuBack {
     private static e resultScreen;
     private static j confirmScore;
 
-    public static void finishRace(final m menus) {
-        nanojava.Storage.transaction(new Runnable() {
-            public void run() {
-                menus.b(); // Record the result and calculate unlocks.
-                menus.f(); // Persist the updated track and league state.
-            }
-        });
-    }
-
     public static void addScoreConfirmation(e screen, j ok) {
         resultScreen = screen;
         confirmScore = ok;

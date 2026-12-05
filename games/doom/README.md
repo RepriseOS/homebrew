@@ -18,4 +18,4 @@ Fight through the levels of Freedoom Phase 1 and 2, or put your own Doom or Doom
 
 ## Credits
 
-Original game by id Software. Port based on [DoomGeneric](https://github.com/ozkl/doomgeneric), with game data and music from [Freedoom](https://freedoom.github.io/).
+Original game by id Software. Port based on [DoomGeneric](https://github.com/ozkl/doomgeneric), with game data and music from [Freedoom](https://freedoom.github.io/). The port uses a [CC0 MIDI synthesizer](https://github.com/mostazaniikkkk/Nano-Java/tree/12e4f9bcd8dd898ae84a9d9bc16680d40b0a2784/src/audio).

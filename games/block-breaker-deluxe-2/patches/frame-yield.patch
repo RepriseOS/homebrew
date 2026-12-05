@@ -1,0 +1,12 @@
+--- a/i.j
++++ b/i.j
+@@ -8038,7 +8038,8 @@
+ L47:    putstatic [485]
+ L50:    getstatic [467]
+ L53:    putstatic [495]
+-L56:    invokestatic [1034]
++L56:    lconst_1
++        invokestatic Method java/lang/Thread sleep (J)V
+ L59:    getstatic [502]
+ L62:    ifeq L68
+ L65:    goto L4

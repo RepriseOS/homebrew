@@ -9,12 +9,12 @@ SDK ?= $(LAB)/eapp-sdk
 CROSS_COMPILE ?= $(LAB)/toolchains/rockbox-arm/bin/arm-elf-eabi-
 FILES := assets/doom1.wad assets/freedoom1.wad assets/freedoom2.wad \
     assets/COPYING.txt assets/CREDITS.txt assets/CREDITS-MUSIC.txt \
-    COPYING.DOOM COPYING.NEWLIB COPYING.EAPP-SDK COPYING.REPRISEOS COPYING.NANOJAVA
+    COPYING.DOOM COPYING.NEWLIB COPYING.EAPP-SDK COPYING.REPRISEOS synth/LICENSE
 include $(SDK)/eapp.mk
 
 ENGINE := vendor/doomgeneric/doomgeneric
 NEWLIB := build/newlib/arm-elf-eabi/newlib
-DOOM_CFLAGS := $(EAPP_CFLAGS) -Iinclude -Ivendor/nanojava/src/audio -I$(ENGINE) -I$(NEWLIB)/targ-include \
+DOOM_CFLAGS := $(EAPP_CFLAGS) -Iinclude -Isynth -I$(ENGINE) -I$(NEWLIB)/targ-include \
     -Ivendor/newlib/newlib/libc/include -D_DEFAULT_SOURCE -DNORMALUNIX \
     -DDOOMGENERIC_RESX=320 -DDOOMGENERIC_RESY=200 -DFEATURE_SOUND
 ENGINE_NAMES := dummy am_map doomdef doomstat dstrings d_event d_items d_iwad \
@@ -62,13 +62,7 @@ COPYING.EAPP-SDK: $(SDK)/LICENSE-MIT
 COPYING.REPRISEOS: $(LAB)/COPYING
 	cp $< $@
 
-COPYING.NANOJAVA: vendor/nanojava/LICENSE
-	cp $< $@
-
-$(OUT)/patched/synth.c: vendor/nanojava/src/audio/synth.c patches/synth.patch
-	@mkdir -p $(@D)
-	patch -s -o $@ $< patches/synth.patch
-$(OUT)/port/synth.o: $(OUT)/patched/synth.c Makefile
+$(OUT)/port/synth.o: synth/synth.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(DOOM_CFLAGS) -Wno-implicit-fallthrough -MMD -MP -c $< -o $@
 

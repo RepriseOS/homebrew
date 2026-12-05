@@ -17,4 +17,4 @@ Run, jump, and boost through the side-scrolling mobile version of Sonic Unleashe
 
 ## Credits
 
-Sonic by SEGA. Mobile edition by Gameloft. Runs on [Nano Java](https://github.com/mostazaniikkkk/Nano-Java).
+Sonic by SEGA. Mobile edition by Gameloft. Runs on [phoneME](../j2me/README.md).

@@ -1,0 +1,101 @@
+Let CLDC collect on allocation pressure while reading packs and constructing sprites.
+
+--- a/f.j
++++ b/f.j
+@@ -1605,7 +1605,7 @@
+ L17:    putstatic [39]
+ L20:    iconst_0
+ L21:    putstatic [91]
+-L24:    invokestatic [158]
++L24:    nop
+ L27:    return
+ L28:    
+         .attribute [493] b'\x00\x03\x00\x0F\x00\x00\x00\x01\x07\x00\x15\x00\x10\x00\x00\x00\x00\x00\x14\x00\x00\x00\x00'
+@@ -2353,7 +2353,7 @@
+ L1077:  putstatic [64]
+ L1080:  aconst_null
+ L1081:  putstatic [74]
+-L1084:  invokestatic [158]
++L1084:  nop
+ L1087:  getstatic [91]
+ L1090:  iload_0
+ L1091:  iadd
+@@ -2857,7 +2857,7 @@
+ 
+ .method static final [426] : [341]
+     .attribute [386] .code stack 0 locals 0
+-L0:     invokestatic [158]
++L0:     nop
+ L3:     return
+ L4:     
+     .end code
+@@ -3744,7 +3744,7 @@
+ L34:    putstatic [75]
+ L37:    aconst_null
+ L38:    putstatic [80]
+-L41:    invokestatic [158]
++L41:    nop
+ L44:    return
+ L45:    
+         .attribute [493] b'\x00\x02\x00\x09\x00\x02\x07\x01\x4D\x01\x00\x00\x00\x1D\x00\x02\x07\x01\x4D\x01\x00\x00'
+--- a/b.j
++++ b/b.j
+@@ -105,7 +105,7 @@
+ L14:    ifnonnull L18
+ L17:    return
+         .catch [20] from L18 to L2464 using L3595
+-L18:    invokestatic [133]
++L18:    nop
+ L21:    iinc 2 1
+ L24:    iinc 2 1
+ L27:    aload_0
+@@ -1425,7 +1425,7 @@
+ L2454:  aload_0
+ L2455:  getfield [86]
+ L2458:  ifgt L2465
+-L2461:  invokestatic [133]
++L2461:  nop
+ L2464:  return
+         .catch [20] from L2465 to L3594 using L3595
+ L2465:  aload_0
+@@ -2034,7 +2034,7 @@
+ L3586:  aload_0
+ L3587:  iconst_m1
+ L3588:  putfield [89]
+-L3591:  invokestatic [133]
++L3591:  nop
+ L3594:  return
+ L3595:  pop
+ L3596:  return
+@@ -3077,7 +3077,7 @@
+ L70:    aload_0
+ L71:    iload_1
+ L72:    putfield [98]
+-L75:    invokestatic [133]
++L75:    nop
+ L78:    iconst_0
+ L79:    istore 4
+ L81:    iload 4
+@@ -3142,11 +3142,11 @@
+ L199:   aastore
+ L200:   iinc 4 1
+ L203:   goto L81
+-L206:   invokestatic [133]
++L206:   nop
+ L209:   aload_0
+ L210:   iload_2
+ L211:   putfield [98]
+-L214:   invokestatic [133]
++L214:   nop
+ L217:   return
+ L218:   
+         .attribute [382] b'\x00\x0A\x00\x12\x00\x05\x07\x00\x13\x01\x01\x01\x01\x00\x00\x00\x1A\x00\x05\x07\x00\x13\x01\x01\x01\x01\x00\x00\x00\x41\x00\x05\x07\x00\x13\x01\x01\x01\x01\x00\x00\x00\x51\x00\x05\x07\x00\x13\x01\x01\x01\x01\x00\x00\x00\x94\x00\x0B\x07\x00\x13\x01\x01\x01\x01\x01\x01\x07\x00\x10\x01\x01\x01\x00\x00\x00\xAE\x00\x0B\x07\x00\x13\x01\x01\x01\x01\x01\x01\x07\x00\x10\x01\x01\x01\x00\x00\x00\xB4\x00\x0B\x07\x00\x13\x01\x01\x01\x01\x01\x01\x07\x00\x10\x01\x01\x01\x00\x00\x00\xC8\x00\x05\x07\x00\x13\x01\x01\x01\x01\x00\x00\x00\xCE\x00\x05\x07\x00\x13\x01\x01\x01\x01\x00\x00\x00\xD6\x00\x05\x07\x00\x13\x01\x01\x01\x01\x00\x00'
+@@ -3161,7 +3161,7 @@
+ L5:     aload_0
+ L6:     aconst_null
+ L7:     putfield [54]
+-L10:    invokestatic [133]
++L10:    nop
+ L13:    return
+ L14:    
+     .end code

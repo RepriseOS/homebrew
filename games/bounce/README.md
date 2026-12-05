@@ -16,4 +16,4 @@ Roll a red ball through hoops and jump over spikes to reach the exit.
 
 ## Credits
 
-Original mobile game by Nokia. Runs on [Nano Java](https://github.com/mostazaniikkkk/Nano-Java).
+Original mobile game by Nokia. Runs on [phoneME](../j2me/README.md).

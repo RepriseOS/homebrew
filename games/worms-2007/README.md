@@ -18,4 +18,4 @@ Take turns moving your worms, choosing a weapon, and lining up a shot against th
 
 ## Credits
 
-Mobile edition published by THQ Wireless. Runs on [Nano Java](https://github.com/mostazaniikkkk/Nano-Java).
+Mobile edition published by THQ Wireless. Runs on [phoneME](../j2me/README.md).

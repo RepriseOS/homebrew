@@ -1,0 +1,183 @@
+--- a/b.j
++++ b/b.j
+@@ -82,8 +82,13 @@
+ .field private static [381] [315]
+ .field private static [352] [319]
+ 
++.field private repriseBounds [I
++
+ .method final [325] : [305]
+     .attribute [314] .code stack 6 locals 15
++        aload_0
++        aconst_null
++        putfield Field b repriseBounds [I
+ L0:     aload_0
+ L1:     aload_1
+ L2:     iconst_0
+@@ -2257,7 +2262,107 @@
+ .end method
+ 
+ .method final [325] : [308]
+-    .attribute [314] .code stack 7 locals 7
++    .attribute [314] .code stack 7 locals 9
++        iconst_m1
++        istore 7
++        iload 4
++        iload 5
++        ior
++        ifne L0
++        aload_0
++        getfield Field b p I
++        ifge L0
++        aload_0
++        getfield Field b q I
++        sipush 16384
++        iand
++        ifne L0
++        aload_0
++        getfield [32]
++        iload_2
++        saload
++        iload_3
++        iadd
++        istore 8
++        iload 8
++        iload 6
++        ixor
++        bipush 15
++        iand
++        bipush 6
++        imul
++        istore 7
++        aload_0
++        getfield Field b repriseBounds [I
++        ifnonnull Llookup
++        aload_0
++        bipush 96
++        newarray int
++        putfield Field b repriseBounds [I
++        goto L0
++Llookup: aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        iaload
++        iload 8
++        iconst_1
++        iadd
++        if_icmpne L0
++        aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        iconst_1
++        iadd
++        iaload
++        iload 6
++        if_icmpne L0
++        aload_1
++        iconst_0
++        aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        bipush 2
++        iadd
++        iaload
++        dup
++        putstatic [103]
++        iastore
++        aload_1
++        iconst_1
++        aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        bipush 3
++        iadd
++        iaload
++        dup
++        putstatic [104]
++        iastore
++        aload_1
++        iconst_2
++        aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        bipush 4
++        iadd
++        iaload
++        dup
++        putstatic [105]
++        iastore
++        aload_1
++        iconst_3
++        aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        bipush 5
++        iadd
++        iaload
++        dup
++        putstatic [106]
++        iastore
++        iconst_0
++        putstatic [83]
++        return
+ L0:     ldc [13]
+ L2:     putstatic [103]
+ L5:     ldc [13]
+@@ -2294,7 +2399,56 @@
+ L60:    iconst_3
+ L61:    getstatic [106]
+ L64:    iastore
+-L65:    return
++L65:    iload 7
++        iflt Ldone
++        aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        aload_0
++        getfield [32]
++        iload_2
++        saload
++        iload_3
++        iadd
++        iconst_1
++        iadd
++        iastore
++        aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        iconst_1
++        iadd
++        iload 6
++        iastore
++        aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        bipush 2
++        iadd
++        getstatic [103]
++        iastore
++        aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        bipush 3
++        iadd
++        getstatic [104]
++        iastore
++        aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        bipush 4
++        iadd
++        getstatic [105]
++        iastore
++        aload_0
++        getfield Field b repriseBounds [I
++        iload 7
++        bipush 5
++        iadd
++        getstatic [106]
++        iastore
++Ldone:  return
+ L66:    
+     .end code
+ .end method

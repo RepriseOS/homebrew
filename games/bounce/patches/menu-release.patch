@@ -1,0 +1,48 @@
+Open the gameplay menu on soft-key release so its Back command receives a fresh press.
+
+--- a/com/nokia/mid/appl/boun/BounceCanvas.j
++++ b/com/nokia/mid/appl/boun/BounceCanvas.j
+@@ -1,6 +1,7 @@
+ .version 45 3
+ .class public super [186]
+ .super [187]
++.field private menuPending Z
+ .field public [188] [189]
+ .field public [190] [191]
+ .field private [192] [189]
+@@ -1963,8 +1964,8 @@
+ L336:   iconst_0
+ L337:   putfield [11]
+ L340:   aload_0
+-L341:   getfield [12]
+-L344:   invokevirtual [115]
++L341:   iconst_1
++L344:   putfield Field com/nokia/mid/appl/boun/BounceCanvas menuPending Z
+ L347:   goto L457
+ L350:   aload_0
+ L351:   iload_1
+@@ -2065,6 +2066,24 @@
+ 
+ .method public [244] : [238]
+     .attribute [227] .code stack 2 locals 2
++        aload_0
++        getfield Field com/nokia/mid/appl/boun/BounceCanvas menuPending Z
++        ifeq LnormalRelease
++        iload_1
++        bipush -7
++        if_icmpeq LopenMenu
++        iload_1
++        bipush -6
++        if_icmpne LnormalRelease
++LopenMenu:
++        aload_0
++        iconst_0
++        putfield Field com/nokia/mid/appl/boun/BounceCanvas menuPending Z
++        aload_0
++        getfield [12]
++        invokevirtual [115]
++        return
++LnormalRelease:
+         iload_1
+         bipush -5
+         if_icmpne L0

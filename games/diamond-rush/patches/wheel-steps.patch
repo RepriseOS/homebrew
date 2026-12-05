@@ -1,0 +1,68 @@
+Sample each wheel press for one complete game update.
+
+--- a/i.j
++++ b/i.j
+@@ -486,4 +486,29 @@
+ 
+ .field private repriseFrameStart J
++
++.method private repriseUpdate : ()V
++    .code stack 2 locals 2
++        invokestatic Method reprise/WheelSteps take ()I
++        istore_1
++        iload_1
++        ifeq Lphysical
++        iload_1
++        invokestatic Method i g (I)I
++        invokestatic Method i a (I)Z
++        ifne Lphysical
++        aload_0
++        iload_1
++        invokespecial Method i repriseKeyPressed (I)V
++        aload_0
++        invokespecial [1015]
++        aload_0
++        iload_1
++        invokevirtual Method i keyReleased (I)V
++        return
++Lphysical: aload_0
++        invokespecial [1015]
++        return
++    .end code
++.end method
+ 
+ .method public [2104] : [2022]
+@@ -1504,4 +1529,17 @@
+ .method public final [2474] : [1988]
+     .attribute [2108] .code stack 2 locals 2
++        iload_1
++        invokestatic Method reprise/WheelSteps press (I)Z
++        ifeq LphysicalKey
++        return
++LphysicalKey: aload_0
++        iload_1
++        invokespecial Method i repriseKeyPressed (I)V
++        return
++    .end code
++.end method
++
++.method private repriseKeyPressed : (I)V
++    .code stack 2 locals 2
+ L0:     iload_1
+ L1:     bipush -10
+@@ -1533,4 +1571,8 @@
+ .method public final [2475] : [1988]
+     .attribute [2108] .code stack 3 locals 2
++        iload_1
++        invokestatic Method reprise/WheelSteps isWheel (I)Z
++        ifeq L0
++        return
+ L0:     iload_1
+ L1:     bipush -10
+@@ -1702,5 +1744,5 @@
+         .catch [145] from L174 to L178 using L181
+ L174:   aload_0
+-L175:   invokespecial [1015]
++L175:   invokespecial Method i repriseUpdate ()V
+ L178:   goto L190
+ L181:   invokevirtual [1118]

@@ -1,0 +1,989 @@
+diff --git a/runtime/cldc/build/linux_arm_926/linux_arm_926.cfg b/runtime/cldc/build/linux_arm_926/linux_arm_926.cfg
+index 999fa08..69cab65 100644
+--- a/runtime/cldc/build/linux_arm_926/linux_arm_926.cfg
++++ b/runtime/cldc/build/linux_arm_926/linux_arm_926.cfg
+@@ -55,3 +55,13 @@ export ENABLE_ARM_V5TE__BY                := linux_arm_926.cfg
+ 
+ # Linux-arm generic configuration setting.
+ include $(JVMWorkSpace)/build/linux_arm/linux_arm.cfg
++
++ifeq ($(IsTarget),true)
++CPP_DEF_FLAGS += -mcpu=arm926ej-s -marm -mfloat-abi=soft -fno-pie -ffunction-sections -fdata-sections
++ASM_FLAGS := -mcpu=arm926ej-s
++LINK_FLAGS += -no-pie
++else
++CPP_DEF_FLAGS += -m32 -fno-pie
++ASM_FLAGS += --32
++LINK_FLAGS += -m32 -no-pie
++endif
+diff --git a/runtime/midp/src/configuration/configuration_xml/linux_fb/constants.xml b/runtime/midp/src/configuration/configuration_xml/linux_fb/constants.xml
+index 79615fb..b370573 100644
+--- a/runtime/midp/src/configuration/configuration_xml/linux_fb/constants.xml
++++ b/runtime/midp/src/configuration/configuration_xml/linux_fb/constants.xml
+@@ -47,19 +47,19 @@
+             Comment="When false, Chameleon will not even attempt to load romized images for the UI."/>
+   <constant Type="int"
+             Name="CHAM_WIDTH"
+-            Value="176"
++            Value="320"
+             Comment="(Chameleon Only) display width"/>
+   <constant Type="int"
+             Name="CHAM_FULLWIDTH"
+-            Value="176"
++            Value="320"
+             Comment="(Chameleon Only) full display width"/>
+   <constant Type="int"
+             Name="CHAM_HEIGHT"
+-            Value="210"
++            Value="240"
+             Comment="(Chameleon Only) display height"/>
+   <constant Type="int"
+             Name="CHAM_FULLHEIGHT"
+-            Value="210"
++            Value="240"
+             Comment="(Chameleon Only) full display height"/>
+   <constant Type="boolean"
+             Name="TRAVERSAL2D"
+@@ -71,11 +71,11 @@
+             Comment="The maximum number of events in the event queue"/>
+   <constant Type="int"
+             Name="FULLWIDTH"
+-            Value="176"
++            Value="320"
+             Comment="(Fixed) full display width"/>
+   <constant Type="int"
+             Name="FULLHEIGHT"
+-            Value="210" 
++            Value="240" 
+             Comment="(Fixed) full display height"/>
+   <constant Type="int"
+             Name="NORMALWIDTH"
+diff --git a/runtime/midp/src/events/mastermode_port/linux_fb/native/mastermode_export.c b/runtime/midp/src/events/mastermode_port/linux_fb/native/mastermode_export.c
+index dbc4f5e..7db77d2 100644
+--- a/runtime/midp/src/events/mastermode_port/linux_fb/native/mastermode_export.c
++++ b/runtime/midp/src/events/mastermode_port/linux_fb/native/mastermode_export.c
+@@ -23,6 +23,10 @@
+  * Clara, CA 95054 or visit www.sun.com if you need additional
+  * information or have any questions.
+  */
++#if defined(PHONEME_EAPP)
++#include "events.inc"
++#else
++
+ 
+ #include <jvm.h>
+ #include <midp_logging.h>
+@@ -82,3 +86,5 @@ void checkForSystemSignal(MidpReentryData* pNewSignal,
+         checkForAllSignals(pNewSignal, pNewMidpEvent, timeout);
+     }
+ }
++
++#endif
+diff --git a/runtime/midp/src/highlevelui/fb_application/reference/native/fbapp_export.c b/runtime/midp/src/highlevelui/fb_application/reference/native/fbapp_export.c
+index 0fc94a4..f160a81 100644
+--- a/runtime/midp/src/highlevelui/fb_application/reference/native/fbapp_export.c
++++ b/runtime/midp/src/highlevelui/fb_application/reference/native/fbapp_export.c
+@@ -140,6 +140,10 @@ void fbapp_set_fullscreen_mode(int mode) {
+ 
+ /** Return screen width */
+ int get_screen_width() {
++#ifdef PHONEME_EAPP
++    extern int ipod_screen_dimension(int);
++    return ipod_screen_dimension(0 ^ !!reverse_orientation);
++#endif
+     if (reverse_orientation) {
+         return (isFullScreen == 1) ?
+             CHAM_FULLHEIGHT : CHAM_HEIGHT;
+@@ -151,6 +155,10 @@ int get_screen_width() {
+ 
+ /** Return screen height */
+ int get_screen_height() {
++#ifdef PHONEME_EAPP
++    extern int ipod_screen_dimension(int);
++    return ipod_screen_dimension(1 ^ !!reverse_orientation);
++#endif
+     if (reverse_orientation) {
+         return (isFullScreen == 1) ?
+             CHAM_FULLWIDTH : CHAM_WIDTH;
+diff --git a/runtime/midp/src/highlevelui/fb_port/fb/native/fb_port.c b/runtime/midp/src/highlevelui/fb_port/fb/native/fb_port.c
+index a648a74..59d8520 100644
+--- a/runtime/midp/src/highlevelui/fb_port/fb/native/fb_port.c
++++ b/runtime/midp/src/highlevelui/fb_port/fb/native/fb_port.c
+@@ -23,6 +23,10 @@
+  * Clara, CA 95054 or visit www.sun.com if you need additional
+  * information or have any questions.
+  */
++#if defined(PHONEME_EAPP)
++#include "fb.inc"
++#else
++
+ 
+ /**
+  * @file
+@@ -520,3 +524,5 @@ void finalizeFrameBuffer() {
+     gxj_free_screen_buffer();
+     restoreConsole();
+ }
++
++#endif
+diff --git a/runtime/midp/src/highlevelui/lcdlf/lfjava/classes/javax/microedition/lcdui/CanvasLFImpl.java b/runtime/midp/src/highlevelui/lcdlf/lfjava/classes/javax/microedition/lcdui/CanvasLFImpl.java
+index 22de799..fa002a4 100644
+--- a/runtime/midp/src/highlevelui/lcdlf/lfjava/classes/javax/microedition/lcdui/CanvasLFImpl.java
++++ b/runtime/midp/src/highlevelui/lcdlf/lfjava/classes/javax/microedition/lcdui/CanvasLFImpl.java
+@@ -235,12 +235,24 @@ class CanvasLFImpl extends DisplayableLFImpl implements CanvasLF {
+     //  package private methods
+     // ************************************************************
+ 
++    private static native int ipodMapKey(int code);
++    private int[] heldWheelKeys;
++
++    private int mapWheelKey(int code, boolean pressed) {
++        if (code > -201 || code < -204) return code;
++        int index = -201 - code;
++        if (heldWheelKeys == null) heldWheelKeys = new int[4];
++        if (pressed || heldWheelKeys[index] == 0) heldWheelKeys[index] = ipodMapKey(code);
++        return heldWheelKeys[index];
++    }
++
+     /**
+      * Handle a key press
+      *
+      * @param keyCode The key that was pressed
+      */
+     void uCallKeyPressed(int keyCode) {
++        keyCode = mapWheelKey(keyCode, true);
+         if (allowKey(keyCode)) {
+             synchronized (Display.calloutLock) {
+                 try {
+@@ -258,6 +270,7 @@ class CanvasLFImpl extends DisplayableLFImpl implements CanvasLF {
+      * @param keyCode The key that was released
+      */
+     void uCallKeyReleased(int keyCode) {
++        keyCode = mapWheelKey(keyCode, false);
+         if (allowKey(keyCode)) {
+             synchronized (Display.calloutLock) {
+                 try {
+@@ -275,6 +288,7 @@ class CanvasLFImpl extends DisplayableLFImpl implements CanvasLF {
+      * @param keyCode The key that was pressed
+      */
+     void uCallKeyRepeated(int keyCode) {
++        keyCode = mapWheelKey(keyCode, false);
+         if (allowKey(keyCode)) {
+             synchronized (Display.calloutLock) {
+                 try {
+diff --git a/runtime/midp/src/highlevelui/lcdlf/lfjava/native/lfj_export.c b/runtime/midp/src/highlevelui/lcdlf/lfjava/native/lfj_export.c
+index 9018ff2..5a86f48 100644
+--- a/runtime/midp/src/highlevelui/lcdlf/lfjava/native/lfj_export.c
++++ b/runtime/midp/src/highlevelui/lcdlf/lfjava/native/lfj_export.c
+@@ -122,3 +122,7 @@ initMenus() {
+ #ifdef __cplusplus
+ }
+ #endif
++
++#ifdef PHONEME_EAPP
++#include "keys.inc"
++#endif
+diff --git a/runtime/midp/src/highlevelui/lcdui/reference/native/lcdui_display.c b/runtime/midp/src/highlevelui/lcdui/reference/native/lcdui_display.c
+index 3b9ae2f..6fb8e5d 100644
+--- a/runtime/midp/src/highlevelui/lcdui/reference/native/lcdui_display.c
++++ b/runtime/midp/src/highlevelui/lcdui/reference/native/lcdui_display.c
+@@ -63,7 +63,8 @@ KNIDECL(javax_microedition_lcdui_Display_refresh0) {
+     int x1 = KNI_GetParameterAsInt(2);
+     jint displayId = KNI_GetParameterAsInt(1);
+ 
+-#ifdef JVM_HINT_VISUAL_OUTPUT
++/* Animated canvases otherwise reset the JIT sampling window every frame. */
++#if defined(JVM_HINT_VISUAL_OUTPUT) && !defined(PHONEME_EAPP)
+     {
+ #if ENABLE_ISOLATES
+         int taskid = JVM_CurrentIsolateID();
+diff --git a/runtime/midp/src/media-sdl/lib.gmk b/runtime/midp/src/media-sdl/lib.gmk
+index 5bd54a9..68e09ee 100644
+--- a/runtime/midp/src/media-sdl/lib.gmk
++++ b/runtime/midp/src/media-sdl/lib.gmk
+@@ -150,7 +150,10 @@ $(patsubst %.c,$(OBJ_DIR)/%.o,$(FKA_ENGINE_FILES)): \
+ $(OBJ_DIR)/fka_mld.o: override CFLAGS += -ffp-contract=off -fwrapv -fno-fast-math
+ 
+ ifeq ($(TARGET_CPU), arm)
++ifeq ($(findstring -DPHONEME_EAPP,$(CMDLINE_CFLAGS)),)
+ ifneq ($(wildcard $(FKA_NATIVE_DIR)/opencore-amrnb/libopencore-amrnb.a),)
+ $(OBJ_DIR)/fka_decode.o: override CFLAGS += -DFKA_HAVE_AMR -I$(FKA_NATIVE_DIR)/opencore-amrnb
+ endif
+ endif
++
++endif
+diff --git a/runtime/midp/src/media-sdl/reference/native/fkaudio/fka_engine.c b/runtime/midp/src/media-sdl/reference/native/fkaudio/fka_engine.c
+index e50ffdd..5f96925 100644
+--- a/runtime/midp/src/media-sdl/reference/native/fkaudio/fka_engine.c
++++ b/runtime/midp/src/media-sdl/reference/native/fkaudio/fka_engine.c
+@@ -28,7 +28,13 @@ typedef struct {
+     int gain;                     /* q15 */
+ } SubWave;
+ 
++#ifdef PHONEME_EAPP
++#include "music.h"
++#endif
+ typedef struct {
++#ifdef PHONEME_EAPP
++    struct phone_music music;
++#endif
+     int id;
+     int kind;
+     const char *type;
+@@ -114,6 +120,9 @@ static void apply_gain(Player *p)
+ static int ensure_stream(Player *p)
+ {
+     int i;
++    #ifdef PHONEME_EAPP
++    if (p->music.window) return 0;
++    #endif
+     if (p->stream != NULL) return 0;
+     p->stream = fka_eas_open();
+     if (p->stream == NULL) {
+@@ -176,6 +185,9 @@ static void start_wave(Player *p, const FkaEvent *e)
+ static void song_chase(Player *p, double t)
+ {
+     int i;
++    #ifdef PHONEME_EAPP
++    if (p->music.window) phone_music_seek(&p->music, (uint64_t)t);
++    #endif
+     if (p->stream != NULL) fka_eas_reset(p->stream);
+     for (i = 0; i < MAX_SUBWAVES; ++i) p->sub[i].w = NULL;
+     for (i = 0; i < p->c.song.count && p->c.song.ev[i].t < t; ++i) {
+@@ -188,6 +200,18 @@ static void song_chase(Player *p, double t)
+     p->song_us = t;
+ }
+ 
++#ifdef PHONEME_EAPP
++static void enable_live_midi(Player *p)
++{
++    if (p && p->music.window) {
++        phone_music_close(&p->music);
++        if (ensure_stream(p) == 0) song_chase(p, p->song_us);
++    }
++}
++#else
++#define enable_live_midi(p) ((void)0)
++#endif
++
+ static void notes_off(Player *p)
+ {
+     int ch;
+@@ -250,6 +274,9 @@ static void reached_end(Player *p)
+             }
+             p->next_ev = 0;
+             p->song_us = carry > 0 ? carry : 0;
++            #ifdef PHONEME_EAPP
++            if (p->music.window) phone_music_seek(&p->music, (uint64_t)p->song_us);
++            #endif
+         }
+     } else {
+         p->playing = 0;
+@@ -432,6 +459,10 @@ static void render_frame(int16_t *out, int n)
+             Player *p = g_players[i];
+             if (p == NULL) continue;
+             if (p->stream != NULL) any_stream = 1;
++            #ifdef PHONEME_EAPP
++            if (p->music.window && (p->playing || p->at_end))
++                phone_music_mix(&p->music, acc, n, (p->gain * g_master) >> 15);
++            #endif
+             if (p->kind == FKA_KIND_SONG && p->playing) song_tick(p, n);
+             if (p->kind == FKA_KIND_SONG) mix_subwaves(p, acc, n);
+             else if (p->kind == FKA_KIND_PCM && (p->playing || p->fade)) mix_pcm(p, acc, n);
+@@ -604,10 +635,16 @@ int fka_player_new(const uint8_t *data, int len, const char *type_hint)
+     }
+     p->kind = p->c.kind;
+     p->type = p->c.type;
++    #ifdef PHONEME_EAPP
++    if (p->kind == FKA_KIND_SONG) phone_music_attach(&p->music, data, len);
++    #endif
+     fka_lock();
+     id = add_player(p);
+     fka_unlock();
+     if (id < 0) {
++        #ifdef PHONEME_EAPP
++        phone_music_close(&p->music);
++        #endif
+         fka_content_free(&p->c);
+         free(p);
+     }
+@@ -688,6 +725,9 @@ void fka_player_delete(int id)
+     }
+     fka_unlock();
+     if (p != NULL) {
++        #ifdef PHONEME_EAPP
++        phone_music_close(&p->music);
++        #endif
+         fka_content_free(&p->c);
+         free(p);
+     }
+@@ -888,6 +928,7 @@ int fka_player_set_rate(int id, int milli_percent)
+     fka_lock();
+     p = get(id);
+     if (p != NULL) {
++        if (milli_percent != 100000) enable_live_midi(p);
+         p->rate = milli_percent;
+         r = p->rate;
+     }
+@@ -930,6 +971,7 @@ void fka_player_set_pitch(int id, int milli_semitones)
+     fka_lock();
+     p = get(id);
+     if (p != NULL) {
++        if (milli_semitones != 0) enable_live_midi(p);
+         p->pitch = (milli_semitones >= 0 ? milli_semitones + 500 : milli_semitones - 500) / 1000;
+         if (p->stream != NULL) fka_eas_transpose(p->stream, p->pitch);
+     }
+@@ -947,6 +989,7 @@ void fka_midi_short(int id, int status, int d1, int d2)
+     int n;
+     fka_lock();
+     p = get(id);
++    enable_live_midi(p);
+     if (p != NULL && (p->kind == FKA_KIND_DEVICE || p->kind == FKA_KIND_SONG) &&
+         ensure_stream(p) == 0) {
+         n = ((status & 0xf0) == 0xc0 || (status & 0xf0) == 0xd0) ? 2 : 3;
+@@ -963,6 +1006,7 @@ void fka_midi_long(int id, const uint8_t *data, int len)
+     Player *p;
+     fka_lock();
+     p = get(id);
++    enable_live_midi(p);
+     if (p != NULL && len > 0 && (p->kind == FKA_KIND_DEVICE || p->kind == FKA_KIND_SONG) &&
+         ensure_stream(p) == 0)
+         fka_eas_write(p->stream, data, len);
+@@ -975,6 +1019,7 @@ int fka_midi_get_channel_volume(int id, int channel)
+     Player *p;
+     fka_lock();
+     p = get(id);
++    enable_live_midi(p);
+     if (p != NULL && p->stream != NULL) v = fka_eas_channel_volume(p->stream, channel);
+     fka_unlock();
+     return v;
+@@ -986,6 +1031,7 @@ int fka_midi_get_program(int id, int channel, int *bank)
+     Player *p;
+     fka_lock();
+     p = get(id);
++    enable_live_midi(p);
+     if (p != NULL && p->stream != NULL) v = fka_eas_channel_program(p->stream, channel, bank);
+     fka_unlock();
+     return v;
+diff --git a/runtime/midp/src/media-sdl/reference/native/fkaudio/fka_sdl.c b/runtime/midp/src/media-sdl/reference/native/fkaudio/fka_sdl.c
+index 5c719b9..a983d27 100644
+--- a/runtime/midp/src/media-sdl/reference/native/fkaudio/fka_sdl.c
++++ b/runtime/midp/src/media-sdl/reference/native/fkaudio/fka_sdl.c
+@@ -1,3 +1,6 @@
++#ifdef PHONEME_EAPP
++#include "audio.inc"
++#else
+ /*
+  * FunKey audio engine: SDL 1.2 output driver.
+  *
+@@ -186,3 +189,5 @@ void fka_unlock(void)
+ {
+     if (g_open) SDL_UnlockAudio();
+ }
++
++#endif
+diff --git a/runtime/midp/src/media-sdl/reference/native/tinysoundfont/tsf.h b/runtime/midp/src/media-sdl/reference/native/tinysoundfont/tsf.h
+index a81f25d..76ec45c 100644
+--- a/runtime/midp/src/media-sdl/reference/native/tinysoundfont/tsf.h
++++ b/runtime/midp/src/media-sdl/reference/native/tinysoundfont/tsf.h
+@@ -327,10 +327,16 @@ typedef char tsf_char20[20];
+ 
+ #define TSF_FourCCEquals(value1, value2) (value1[0] == value2[0] && value1[1] == value2[1] && value1[2] == value2[2] && value1[3] == value2[3])
+ 
++#ifdef PHONEME_EAPP
++typedef short tsf_sample;
++#else
++typedef float tsf_sample;
++#endif
++
+ struct tsf
+ {
+ 	struct tsf_preset* presets;
+-	float* fontSamples;
++	tsf_sample* fontSamples;
+ 	struct tsf_voice* voices;
+ 	struct tsf_channels* channels;
+ 
+@@ -420,7 +426,12 @@ static void tsf_hydra_read_shdr(struct tsf_hydra_shdr* i, struct tsf_stream* str
+ struct tsf_riffchunk { tsf_fourcc id; tsf_u32 size; };
+ struct tsf_envelope { float delay, attack, hold, decay, sustain, release, keynumToHold, keynumToDecay; };
+ struct tsf_voice_envelope { unsigned char segment, segmentIsExponential : 1, isAmpEnv : 1; short midiVelocity; float level, slope; int samplesUntilNextSegment; struct tsf_envelope parameters; };
+-struct tsf_voice_lowpass { double QInv, a0, a1, b1, b2, z1, z2; TSF_BOOL active; };
++struct tsf_voice_lowpass {
++#ifdef PHONEME_EAPP
++    int fixedA0, fixedB1, fixedB2;
++    long long fixedZ1, fixedZ2;
++#endif
++    double QInv, a0, a1, b1, b2, z1, z2; TSF_BOOL active; };
+ struct tsf_voice_lfo { int samplesUntil; float level, delta; };
+ 
+ struct tsf_region
+@@ -454,6 +465,11 @@ struct tsf_voice
+ 	struct tsf_region* region;
+ 	double pitchInputTimecents, pitchOutputFactor;
+ 	double sourceSamplePosition;
++    #ifdef PHONEME_EAPP
++    double fixedBaseRatio;
++    float fixedGainDB, fixedGain;
++    unsigned long long fixedPhase;
++    #endif
+ 	float  noteGainDB, panFactorLeft, panFactorRight;
+ 	unsigned int playIndex, loopStart, loopEnd;
+ 	struct tsf_voice_envelope ampenv, modenv;
+@@ -474,10 +490,14 @@ struct tsf_channels
+ 	struct tsf_channel channels[1];
+ };
+ 
++#ifdef PHONEME_EAPP
++#include "tsf_math.inc"
++#else
+ static double tsf_timecents2Secsd(double timecents) { return TSF_POW(2.0, timecents / 1200.0); }
+ static float tsf_timecents2Secsf(float timecents) { return TSF_POWF(2.0f, timecents / 1200.0f); }
+ static float tsf_cents2Hertz(float cents) { return 8.176f * TSF_POWF(2.0f, cents / 1200.0f); }
+ static float tsf_decibelsToGain(float db) { return (db > -100.f ? TSF_POWF(10.0f, db * 0.05f) : 0); }
++#endif
+ static float tsf_gainToDecibels(float gain) { return (gain <= .00001f ? -100.f : (float)(20.0 * TSF_LOG10(gain))); }
+ 
+ static TSF_BOOL tsf_riffchunk_read(struct tsf_riffchunk* parent, struct tsf_riffchunk* chunk, struct tsf_stream* stream)
+@@ -972,7 +992,7 @@ static int tsf_decode_sf3_samples(const void* rawBuffer, float** pFloatBuffer, u
+ }
+ #endif
+ 
+-static int tsf_load_samples(void** pRawBuffer, float** pFloatBuffer, unsigned int* pSmplCount, struct tsf_riffchunk *chunkSmpl, struct tsf_stream* stream)
++static int tsf_load_samples(void** pRawBuffer, tsf_sample** pFloatBuffer, unsigned int* pSmplCount, struct tsf_riffchunk *chunkSmpl, struct tsf_stream* stream)
+ {
+ 	#ifdef STB_VORBIS_INCLUDE_STB_VORBIS_H
+ 	// With OGG Vorbis support we cannot pre-allocate the memory for tsf_decode_sf3_samples
+@@ -990,7 +1010,14 @@ static int tsf_load_samples(void** pRawBuffer, float** pFloatBuffer, unsigned in
+ 	*pSmplCount = resNum;
+ 	return (*pFloatBuffer ? 1 : 0);
+ 	#else
+-	// Inline convert the samples from short to float
++	#ifdef PHONEME_EAPP
++    (void)pRawBuffer;
++    if (chunkSmpl->size % sizeof(short)) return 0;
++    *pSmplCount = chunkSmpl->size / sizeof(short);
++    *pFloatBuffer = (short*)TSF_MALLOC(chunkSmpl->size);
++    return *pFloatBuffer && stream->read(stream->data, *pFloatBuffer, chunkSmpl->size) == (int)chunkSmpl->size;
++    #else
++    // Inline convert the samples from short to float
+ 	float *res, *out; const short *in;
+ 	(void)pRawBuffer;
+ 	*pSmplCount = chunkSmpl->size / (unsigned int)sizeof(short);
+@@ -999,6 +1026,7 @@ static int tsf_load_samples(void** pRawBuffer, float** pFloatBuffer, unsigned in
+ 	for (res = *pFloatBuffer, out = res + *pSmplCount, in = (short*)res + *pSmplCount; out != res;)
+ 		*(--out) = (float)(*(--in) / 32767.0);
+ 	return 1;
++    #endif
+ 	#endif
+ }
+ 
+@@ -1134,7 +1162,20 @@ static void tsf_voice_envelope_process(struct tsf_voice_envelope* e, int numSamp
+ {
+ 	if (e->slope)
+ 	{
+-		if (e->segmentIsExponential) e->level *= TSF_POWF(e->slope, (float)numSamples);
++		#ifdef PHONEME_EAPP
++        if (e->segmentIsExponential) {
++            float factor = e->slope;
++            unsigned n = (unsigned)numSamples;
++            while (n > 1 && !(n & 1)) { factor *= factor; n >>= 1; }
++            while (n) {
++                if (n & 1) e->level *= factor;
++                n >>= 1;
++                if (n) factor *= factor;
++            }
++        }
++        #else
++        if (e->segmentIsExponential) e->level *= TSF_POWF(e->slope, (float)numSamples);
++        #endif
+ 		else e->level += (e->slope * numSamples);
+ 	}
+ 	if ((e->samplesUntilNextSegment -= numSamples) <= 0)
+@@ -1150,6 +1191,11 @@ static void tsf_voice_lowpass_setup(struct tsf_voice_lowpass* e, float Fc)
+ 	e->a1 = 2 * e->a0;
+ 	e->b1 = 2 * (KK - 1) * norm;
+ 	e->b2 = (1 - K * e->QInv + KK) * norm;
++#ifdef PHONEME_EAPP
++    e->fixedA0 = (int)(e->a0 * (1L << 29));
++    e->fixedB1 = (int)(e->b1 * (1L << 29));
++    e->fixedB2 = (int)(e->b2 * (1L << 29));
++#endif
+ }
+ 
+ static float tsf_voice_lowpass_process(struct tsf_voice_lowpass* e, double In)
+@@ -1215,15 +1261,26 @@ static void tsf_voice_calcpitchratio(struct tsf_voice* v, float pitchShift, floa
+ 	if (pitchShift) adjustedPitch += pitchShift;
+ 	v->pitchInputTimecents = adjustedPitch * 100.0;
+ 	v->pitchOutputFactor = v->region->sample_rate / (tsf_timecents2Secsd(v->region->pitch_keycenter * 100.0) * outSampleRate);
++    #ifdef PHONEME_EAPP
++    v->fixedBaseRatio = tsf_timecents2Secsd(v->pitchInputTimecents) * v->pitchOutputFactor;
++    #endif
+ }
+ 
+-static void tsf_voice_render(tsf* f, struct tsf_voice* v, float* outputBuffer, int numSamples)
++#ifdef PHONEME_EAPP
++#include "tsf_fixed.inc"
++typedef int tsf_mix_sample;
++#else
++typedef float tsf_mix_sample;
++#endif
++static void tsf_voice_render(tsf* f, struct tsf_voice* v, tsf_mix_sample* outputBuffer, int numSamples)
+ {
+ 	struct tsf_region* region = v->region;
++	#ifndef PHONEME_EAPP
+ 	float* input = f->fontSamples;
+ 	float* outL = outputBuffer;
+ 	float* outR = (f->outputmode == TSF_STEREO_UNWEAVED ? outL + numSamples : TSF_NULL);
+ 
++	#endif
+ 	// Cache some values, to give them at least some chance of ending up in registers.
+ 	TSF_BOOL updateModEnv = (region->modEnvToPitch || region->modEnvToFilterFc);
+ 	TSF_BOOL updateModLFO = (v->modlfo.delta && (region->modLfoToPitch || region->modLfoToFilterFc || region->modLfoToVolume));
+@@ -1248,10 +1305,26 @@ static void tsf_voice_render(tsf* f, struct tsf_voice* v, float* outputBuffer, i
+ 	else tmpInitialFilterFc = 0, tmpModLfoToFilterFc = 0, tmpModEnvToFilterFc = 0;
+ 
+ 	if (dynamicPitchRatio) pitchRatio = 0, tmpModLfoToPitch = (float)region->modLfoToPitch, tmpVibLfoToPitch = (float)region->vibLfoToPitch, tmpModEnvToPitch = (float)region->modEnvToPitch;
+-	else pitchRatio = tsf_timecents2Secsd(v->pitchInputTimecents) * v->pitchOutputFactor, tmpModLfoToPitch = 0, tmpVibLfoToPitch = 0, tmpModEnvToPitch = 0;
++	#ifdef PHONEME_EAPP
++    else pitchRatio = v->fixedBaseRatio,
++    #else
++    else pitchRatio = tsf_timecents2Secsd(v->pitchInputTimecents) * v->pitchOutputFactor,
++    #endif
++     tmpModLfoToPitch = 0, tmpVibLfoToPitch = 0, tmpModEnvToPitch = 0;
+ 
+ 	if (dynamicGain) tmpModLfoToVolume = (float)region->modLfoToVolume * 0.1f;
+-	else noteGain = tsf_decibelsToGain(v->noteGainDB), tmpModLfoToVolume = 0;
++	else {
++        #ifdef PHONEME_EAPP
++        if (v->fixedGainDB != v->noteGainDB) {
++            v->fixedGainDB = v->noteGainDB;
++            v->fixedGain = tsf_decibelsToGain(v->noteGainDB);
++        }
++        noteGain = v->fixedGain;
++        #else
++        noteGain = tsf_decibelsToGain(v->noteGainDB);
++        #endif
++        tmpModLfoToVolume = 0;
++    }
+ 
+ 	while (numSamples)
+ 	{
+@@ -1283,8 +1356,14 @@ static void tsf_voice_render(tsf* f, struct tsf_voice* v, float* outputBuffer, i
+ 		if (updateModLFO) tsf_voice_lfo_process(&v->modlfo, blockSamples);
+ 		if (updateVibLFO) tsf_voice_lfo_process(&v->viblfo, blockSamples);
+ 
+-		switch (f->outputmode)
+-		{
++		#ifdef PHONEME_EAPP
++        ipod_mix_voice(f->fontSamples, outputBuffer, blockSamples, region->end,
++                       tmpLoopStart, tmpLoopEnd, &v->fixedPhase,
++                       pitchRatio, gainMono, &tmpLowpass);
++        outputBuffer += blockSamples;
++        #else
++        switch (f->outputmode)
++        {
+ 			case TSF_STEREO_INTERLEAVED:
+ 				gainLeft = gainMono * v->panFactorLeft, gainRight = gainMono * v->panFactorRight;
+ 				while (blockSamples-- && tmpSourceSamplePosition < tmpSampleEndDbl)
+@@ -1347,7 +1426,13 @@ static void tsf_voice_render(tsf* f, struct tsf_voice* v, float* outputBuffer, i
+ 				break;
+ 		}
+ 
+-		if (tmpSourceSamplePosition >= tmpSampleEndDbl || v->ampenv.segment == TSF_SEGMENT_DONE)
++		#endif
++		#ifdef PHONEME_EAPP
++        if ((v->fixedPhase >> 24) >= region->end || v->ampenv.segment
++        #else
++        if (tmpSourceSamplePosition >= tmpSampleEndDbl || v->ampenv.segment
++        #endif
++            == TSF_SEGMENT_DONE)
+ 		{
+ 			tsf_voice_kill(v);
+ 			return;
+@@ -1365,7 +1450,7 @@ TSFDEF tsf* tsf_load(struct tsf_stream* stream)
+ 	struct tsf_riffchunk chunkList;
+ 	struct tsf_hydra hydra;
+ 	void* rawBuffer = TSF_NULL;
+-	float* floatBuffer = TSF_NULL;
++	tsf_sample* floatBuffer = TSF_NULL;
+ 	tsf_u32 smplCount = 0;
+ 
+ 	if (!tsf_riffchunk_read(TSF_NULL, &chunkHead, stream) || !TSF_FourCCEquals(chunkHead.id, "sfbk"))
+@@ -1632,6 +1717,10 @@ TSFDEF int tsf_note_on(tsf* f, int preset_index, int key, float vel)
+ 
+ 		// Offset/end.
+ 		voice->sourceSamplePosition = region->offset;
++        #ifdef PHONEME_EAPP
++        voice->fixedGainDB = 9999;
++        voice->fixedPhase = (unsigned long long)region->offset << 24;
++        #endif
+ 
+ 		// Loop.
+ 		doLoop = (region->loop_mode != TSF_LOOPMODE_NONE && region->loop_start < region->loop_end);
+@@ -1647,6 +1736,9 @@ TSFDEF int tsf_note_on(tsf* f, int preset_index, int key, float vel)
+ 		lowpassFilterQDB = region->initialFilterQ / 10.0f;
+ 		voice->lowpass.QInv = 1.0 / TSF_POW(10.0, (lowpassFilterQDB / 20.0));
+ 		voice->lowpass.z1 = voice->lowpass.z2 = 0;
++#ifdef PHONEME_EAPP
++        voice->lowpass.fixedZ1 = voice->lowpass.fixedZ2 = 0;
++#endif
+ 		voice->lowpass.active = (lowpassFc < 0.499f);
+ 		if (voice->lowpass.active) tsf_voice_lowpass_setup(&voice->lowpass, lowpassFc);
+ 
+@@ -1707,6 +1799,24 @@ TSFDEF int tsf_active_voice_count(tsf* f)
+ 	return count;
+ }
+ 
++#ifdef PHONEME_EAPP
++TSFDEF void tsf_render_short(tsf* f, short* buffer, int samples, int flag_mixing)
++{
++    while (samples) {
++        int mix[TSF_RENDER_EFFECTSAMPLEBLOCK] = {0};
++        int n = samples < TSF_RENDER_EFFECTSAMPLEBLOCK ? samples : TSF_RENDER_EFFECTSAMPLEBLOCK;
++        int i;
++        for (i = 0; i < f->voiceNum; ++i)
++            if (f->voices[i].playingPreset != -1) tsf_voice_render(f, &f->voices[i], mix, n);
++        for (i = 0; i < n; ++i) {
++            int value = mix[i] + (flag_mixing ? buffer[i] : 0);
++            buffer[i] = value < -32768 ? -32768 : value > 32767 ? 32767 : (short)value;
++        }
++        buffer += n;
++        samples -= n;
++    }
++}
++#else
+ TSFDEF void tsf_render_short(tsf* f, short* buffer, int samples, int flag_mixing)
+ {
+ 	float outputSamples[TSF_RENDER_SHORTBUFFERBLOCK];
+@@ -1744,6 +1854,8 @@ TSFDEF void tsf_render_float(tsf* f, float* buffer, int samples, int flag_mixing
+ 			tsf_voice_render(f, v, buffer, samples);
+ }
+ 
++#endif
++
+ static void tsf_channel_setup_voice(tsf* f, struct tsf_voice* v)
+ {
+ 	struct tsf_channel* c = &f->channels->channels[f->channels->activeChannel];
+diff --git a/runtime/midp/src/media-sdl/reference/native/tinysoundfont/tsf_impl.c b/runtime/midp/src/media-sdl/reference/native/tinysoundfont/tsf_impl.c
+index ebb1a86..719c773 100644
+--- a/runtime/midp/src/media-sdl/reference/native/tinysoundfont/tsf_impl.c
++++ b/runtime/midp/src/media-sdl/reference/native/tinysoundfont/tsf_impl.c
+@@ -1,2 +1,11 @@
++#ifdef PHONEME_EAPP
++#include <stddef.h>
++extern void *ipod_tsf_alloc(size_t);
++extern void *ipod_tsf_resize(void *, size_t);
++extern void ipod_tsf_free(void *);
++#define TSF_MALLOC ipod_tsf_alloc
++#define TSF_REALLOC ipod_tsf_resize
++#define TSF_FREE ipod_tsf_free
++#endif
+ #define TSF_IMPLEMENTATION
+ #include "tsf.h"
+diff --git a/runtime/midp/src/protocol/serial_port/linux/native/serial_port_export.c b/runtime/midp/src/protocol/serial_port/linux/native/serial_port_export.c
+index 078e67f..34f8a21 100644
+--- a/runtime/midp/src/protocol/serial_port/linux/native/serial_port_export.c
++++ b/runtime/midp/src/protocol/serial_port/linux/native/serial_port_export.c
+@@ -23,6 +23,10 @@
+  * Clara, CA 95054 or visit www.sun.com if you need additional
+  * information or have any questions.
+  */
++#ifdef PHONEME_EAPP
++#include "../../stubs/native/serial_port_export.c"
++#else
++
+ 
+ /*=========================================================================
+  * SYSTEM:    KVM
+@@ -500,3 +504,5 @@ int readFromPortFinish(int hPort, char* pBuffer,
+ }
+ 
+ 
++
++#endif
+--- a/runtime/midp/src/highlevelui/lcdlf/lfjava/classes/javax/microedition/lcdui/FormLFImpl.java
++++ b/runtime/midp/src/highlevelui/lcdlf/lfjava/classes/javax/microedition/lcdui/FormLFImpl.java
+@@ -588,6 +588,30 @@
+     }
+ 
+     // *****************************************************
++    private boolean confirmTextForm() {
++        CommandListener listener;
++        Command command;
++        synchronized (Display.LCDUILock) {
++            if (!(owner instanceof Form) || owner.listener == null || owner.numCommands != 1)
++                return false;
++            command = owner.commands[0];
++            if (command.getCommandType() != Command.OK) return false;
++            for (int i = 0; i < numOfLFs; i++) {
++                Item item = itemLFs[i].item;
++                if (!(item instanceof StringItem) || item.numCommands != 0) return false;
++            }
++            listener = owner.listener;
++        }
++        synchronized (Display.calloutLock) {
++            try {
++                listener.commandAction(command, owner);
++            } catch (Throwable t) {
++                Display.handleThrowable(t);
++            }
++        }
++        return true;
++    }
++
+     //  Package private methods
+     // *****************************************************
+     
+@@ -597,6 +621,7 @@
+      * @param keyCode the key code of the key which was pressed
+      */
+     void uCallKeyPressed(int keyCode) {
++        if (keyCode == Constants.KEYCODE_SELECT && confirmTextForm()) return;
+         if (keyCode == Constants.KEYCODE_UP
+             || keyCode == Constants.KEYCODE_DOWN
+             || keyCode == Constants.KEYCODE_LEFT
+--- a/runtime/midp/src/lowlevelui/graphics/putpixel/classes/javax/microedition/lcdui/ImageData.java
++++ b/runtime/midp/src/lowlevelui/graphics/putpixel/classes/javax/microedition/lcdui/ImageData.java
+@@ -30,7 +30,7 @@
+  * AbstractImageData implementation based 
+  * on putpixel graphics library and stores data on Java heap.
+  */
+-final class ImageData implements AbstractImageData {
++class ImageData implements AbstractImageData {
+ 
+     /**
+      * The width, height of this Image
+@@ -67,6 +67,22 @@
+      * Must remain 0 unless pixelData is null.
+      */
+     private int nativeAlphaData;
++
++    private static final int imageBlockMinBytes = getImageBlockMinBytes();
++    private static native int getImageBlockMinBytes();
++    private static native int copyToGameBlock(byte[] pixels, byte[] alpha);
++
++    ImageData storeImmutablePixels() {
++        if (imageBlockMinBytes == 0 || isMutable || pixelData == null || pixelData.length < imageBlockMinBytes) return this;
++        ImageData stored = new GameBlockImageData();
++        int address = copyToGameBlock(pixelData, alphaData);
++        if (address == 0) return this;
++        stored.width = width;
++        stored.height = height;
++        stored.nativePixelData = address;
++        stored.nativeAlphaData = alphaData == null ? 0 : address + pixelData.length;
++        return stored;
++    }
+ 
+     /**
+      * Constructs empty <code>ImageData </code>.
+@@ -243,3 +259,8 @@
+         return alphaData;
+     }
+ }
++
++/** Only images backed by an allocated game block need a CLDC native finalizer. */
++final class GameBlockImageData extends ImageData {
++    private native void finalize();
++}
+--- a/runtime/midp/src/lowlevelui/graphics/putpixel/classes/javax/microedition/lcdui/ImageDataFactory.java
++++ b/runtime/midp/src/lowlevelui/graphics/putpixel/classes/javax/microedition/lcdui/ImageDataFactory.java
+@@ -131,7 +131,7 @@
+ 
+         return  new ImageData(width, height, false,
+                               mutableSource.getPixelData(),
+-                              mutableSource.getAlphaData());
++                              mutableSource.getAlphaData()).storeImmutablePixels();
+     }
+ 
+     /**
+@@ -165,7 +165,7 @@
+             createImageFromStream(data, getClass().getResourceAsStream(name));
+         }
+ 
+-        return data;
++        return data.storeImmutablePixels();
+     }
+ 
+     /**
+@@ -213,7 +213,7 @@
+         ImageData data = new ImageData();
+         // parse the pixel data
+         decode(data, imageBytes, imageOffset, imageLength);
+-        return data;
++        return data.storeImmutablePixels();
+     }
+ 
+     /**
+@@ -309,7 +309,7 @@
+         // Copy either the Java or romized data to its own array
+         loadRegion(dataDest, dataSource, x, y, w, h, transform);
+ 
+-        return dataDest;
++        return dataDest.storeImmutablePixels();
+     }
+ 
+     /**
+@@ -381,7 +381,7 @@
+                                        processAlpha);
+         loadRGB(data, rgb);
+ 
+-        return data;
++        return data.storeImmutablePixels();
+     }
+ 
+     /**
+@@ -400,7 +400,7 @@
+                     imageDataArrayLength)) {
+             throw new IllegalArgumentException();
+         }
+-        return data;
++        return data.storeImmutablePixels();
+     }
+ 
+     /**
+@@ -424,7 +424,7 @@
+ 
+         ImageData data = new ImageData();
+         createImageFromStream(data, stream);
+-        return data;
++        return data.storeImmutablePixels();
+     }
+ 
+     /**
+--- a/runtime/midp/src/lowlevelui/graphics/putpixel/native/gxj_imagedatafactory_kni.c
++++ b/runtime/midp/src/lowlevelui/graphics/putpixel/native/gxj_imagedatafactory_kni.c
+@@ -901,3 +901,5 @@
+     KNI_EndHandles();
+     KNI_ReturnVoid();
+ }
++
++#include "image_blocks.inc"
+diff --git a/runtime/cldc/src/vm/share/compiler/Compiler.cpp b/runtime/cldc/src/vm/share/compiler/Compiler.cpp
+--- a/runtime/cldc/src/vm/share/compiler/Compiler.cpp
++++ b/runtime/cldc/src/vm/share/compiler/Compiler.cpp
+@@ -620,6 +620,12 @@
+       set_impossible_to_compile(method, "keeps running out of memory");
+       jit_trace_method("given-up", method, f->count);
+       f->key = 0;
++    }
++  } else if (result.is_null() && !is_suspended() && _failure == reservation_failed) {
++    // Drop the compile-on-every-invocation stub. Timer sampling can select
++    // this method again after compiler space becomes available.
++    if (method->execution_entry() == (address)shared_invoke_compiler) {
++      method->set_default_interpreter_entry();
+     }
+   } else if (result.not_null()) {
+     JitFailure* f = jit_failure_for(fail_key, false);
+@@ -1164,10 +1170,21 @@
+   }
+   const size_t needed = compiled_method_size + temp_data_size;
+ 
+-  // IMPL_NOTE: make sure that we don't thrash with compiler_area_collect if
+-  // we're interpreting a large method but we can't collect enough space
+-  // at every timer tick.
+-  return ObjectHeap::compiler_area_soft_collect(needed) >= needed;
++  // Compaction can fail to make room repeatedly on a small heap. Smaller
++  // methods and reservations that already fit can still compile immediately.
++  static size_t failed_request;
++  static juint failed_at;
++  if (failed_request && needed >= failed_request &&
++      (size_t)ObjectHeap::compiler_area_free() < needed &&
++      (juint)Os::java_time_millis() - failed_at < 500u) {
++    return false;
++  }
++  if (ObjectHeap::compiler_area_soft_collect(needed) >= needed) {
++    return true;
++  }
++  failed_request = needed;
++  failed_at = (juint)Os::java_time_millis();
++  return false;
+ }
+ 
+ #if !ENABLE_INTERNAL_CODE_OPTIMIZER      
+--- a/runtime/cldc/src/javaapi/share/com/sun/cldc/io/ResourceInputStream.java
++++ b/runtime/cldc/src/javaapi/share/com/sun/cldc/io/ResourceInputStream.java
+@@ -171,6 +171,16 @@
+         return readBytes(fileDecoder, b, off, len);
+     }
+ 
++    private static native int skipStored(Object decoder, int count);
++
++    public long skip(long count) throws IOException {
++        if (count <= 0) return 0;
++        if (fileDecoder == null) throw new IOException();
++        int skipped = skipStored(fileDecoder, (int)Math.min(count, Integer.MAX_VALUE));
++        if (skipped >= 0) return skipped;
++        return super.skip(count);
++    }
++
+     public void close() throws IOException {
+         fileDecoder = null;
+     }
+--- a/runtime/cldc/src/vm/share/natives/Natives.cpp
++++ b/runtime/cldc/src/vm/share/natives/Natives.cpp
+@@ -1477,6 +1477,17 @@
+   return fd().bytes_remain();
+ }
+ 
++// Stored entries seek to file_pos on their next read. Inflaters must consume input.
++int Java_com_sun_cldc_io_ResourceInputStream_skipStored() {
++  FileDecoder::Raw fd = GET_PARAMETER_AS_OOP(1);
++  if (fd().is_inflater()) return -1;
++  int count = KNI_GetParameterAsInt(2);
++  if (count > fd().bytes_remain()) count = fd().bytes_remain();
++  fd().set_file_pos(fd().file_pos() + count);
++  fd().set_bytes_remain(fd().bytes_remain() - count);
++  return count;
++}
++
+ // static native int readByte(Object fileDecoder);
+ int Java_com_sun_cldc_io_ResourceInputStream_readByte(JVM_SINGLE_ARG_TRAPS) {
+   UsingFastOops fast_oops;
+--- a/runtime/midp/src/lowlevelui/graphics/putpixel/native/gxj_image.c
++++ b/runtime/midp/src/lowlevelui/graphics/putpixel/native/gxj_image.c
+@@ -775,6 +775,35 @@
+     }
+ }
+ 
++/* ARM926 cannot load an unaligned word. Peel to an aligned alpha group;
++   source and destination pixels only need halfword alignment. */
++typedef unsigned int __attribute__((may_alias)) alpha_word;
++static void blit_alpha_row(gxj_pixel_type *dst, const gxj_pixel_type *src,
++                           const gxj_alpha_type *alpha, int width) {
++    while (width && ((unsigned long)alpha & 3)) {
++        blend_pixel(dst++, NULL, *src++, *alpha++);
++        --width;
++    }
++    while (width >= 4) {
++        unsigned mask = *(const alpha_word *)alpha;
++        if (mask == 0xffffffffu) {
++            dst[0] = src[0];
++            dst[1] = src[1];
++            dst[2] = src[2];
++            dst[3] = src[3];
++        } else if (mask != 0) {
++            int k;
++            for (k = 0; k < 4; ++k)
++                blend_pixel(dst + k, NULL, src[k], alpha[k]);
++        }
++        dst += 4;
++        src += 4;
++        alpha += 4;
++        width -= 4;
++    }
++    while (width--) blend_pixel(dst++, NULL, *src++, *alpha++);
++}
++
+ /*
+  * Copy a w x h block to the destination.  The source is walked with
+  * colStep / rowStep (in pixels), which covers every MIDP transform without
+@@ -802,6 +831,8 @@
+             if (dstA != NULL) {
+                 memset(dstA, 0xff, w);
+             }
++        } else if (colStep == 1 && dstA == NULL) {
++            blit_alpha_row(dst, src, srcA, w);
+         } else if (colStep == 1) {
+             x = 0;
+             while (x < w) {

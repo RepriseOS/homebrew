@@ -16,4 +16,4 @@ Ride a trials bike over steep hills and land on both wheels to reach the finish.
 
 ## Credits
 
-Based on the [Gravity Defied GDTR edition](https://gdtr.net/handbook/tools/). Runs on [Nano Java](https://github.com/mostazaniikkkk/Nano-Java).
+Based on the [Gravity Defied GDTR edition](https://gdtr.net/handbook/tools/). Runs on [phoneME](../j2me/README.md).

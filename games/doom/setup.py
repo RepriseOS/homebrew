@@ -19,10 +19,6 @@ LAB = Path(os.environ.get("LAB", ROOT.parents[2] / "osos-lab"))
 FREEDOOM = "freedoom-0.13.0"
 FREEDOOM_SHA256 = "3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59"
 SOURCES = {
-    "nanojava": (
-        "https://codeload.github.com/mostazaniikkkk/Nano-Java/tar.gz/12e4f9bcd8dd898ae84a9d9bc16680d40b0a2784",
-        "af319148ef21b0dbb419049cdc58296b0d0c42bb65c9d68a674e2f4f2af42094",
-    ),
     "doomgeneric": (
         "https://codeload.github.com/ozkl/doomgeneric/tar.gz/dcb7a8dbc7a16ce3dda29382ac9aae9d77d21284",
         "1bd3f7f26220494159a38d71f2847ec81b58d6bbd7c7c8d81b08993018001148",
@@ -142,7 +138,9 @@ def fetch_shareware():
 
 def fetch_freedoom():
     cache = ROOT / "vendor" / (FREEDOOM + ".zip")
-    url = f"https://github.com/freedoom/freedoom/releases/download/v0.13.0/{FREEDOOM}.zip"
+    url = (
+        f"https://github.com/freedoom/freedoom/releases/download/v0.13.0/{FREEDOOM}.zip"
+    )
     data = cache.read_bytes() if cache.exists() else download(url)
     if hashlib.sha256(data).hexdigest() != FREEDOOM_SHA256:
         raise RuntimeError(f"Freedoom checksum mismatch: {cache}")
@@ -151,21 +149,38 @@ def fetch_freedoom():
         temp.write_bytes(data)
         temp.replace(cache)
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        for name in ("freedoom1.wad", "freedoom2.wad", "COPYING.txt", "CREDITS.txt", "CREDITS-MUSIC.txt"):
+        for name in (
+            "freedoom1.wad",
+            "freedoom2.wad",
+            "COPYING.txt",
+            "CREDITS.txt",
+            "CREDITS-MUSIC.txt",
+        ):
             target = ROOT / "assets" / name
             temp = target.with_suffix(target.suffix + ".tmp")
-            with archive.open(f"{FREEDOOM}/{name}") as source, temp.open("wb") as output:
+            with (
+                archive.open(f"{FREEDOOM}/{name}") as source,
+                temp.open("wb") as output,
+            ):
                 shutil.copyfileobj(source, output)
             temp.replace(target)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cross-prefix", default=str(LAB / "toolchains/rockbox-arm/bin/arm-elf-eabi-"))
+    parser.add_argument(
+        "--cross-prefix", default=str(LAB / "toolchains/rockbox-arm/bin/arm-elf-eabi-")
+    )
     parser.add_argument("--jobs", type=int, choices=range(1, 9), default=4)
     parser.add_argument("--shareware", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--freedoom-only", action="store_true", help="skip the Doom shareware download")
-    parser.add_argument("--newlib-only", action="store_true", help="prepare the C library for other games")
+    parser.add_argument(
+        "--freedoom-only", action="store_true", help="skip the Doom shareware download"
+    )
+    parser.add_argument(
+        "--newlib-only",
+        action="store_true",
+        help="prepare the C library for other games",
+    )
     args = parser.parse_args()
 
     dependencies = ["newlib"] if args.newlib_only else SOURCES

@@ -17,4 +17,4 @@ Collect diamonds, push boulders, and find a route through each cavern.
 
 ## Credits
 
-Runs on [Nano Java](https://github.com/mostazaniikkkk/Nano-Java).
+Runs on [phoneME](../j2me/README.md).

@@ -1,0 +1,393 @@
+Skip the handset script interpreter's debug string formatting on the iPod.
+
+--- a/i.j
++++ b/i.j
+@@ -14223,26 +14223,4 @@
+ L456:   iand
+ L457:   istore_2
+-L458:   new [207]
+-L461:   dup
+-L462:   invokespecial [760]
+-L465:   ldc [140]
+-L467:   invokevirtual [765]
+-L470:   iload_1
+-L471:   invokevirtual [763]
+-L474:   ldc [104]
+-L476:   invokevirtual [765]
+-L479:   iload_0
+-L480:   invokevirtual [763]
+-L483:   ldc [104]
+-L485:   invokevirtual [765]
+-L488:   iload_2
+-L489:   invokevirtual [763]
+-L492:   ldc [103]
+-L494:   invokevirtual [765]
+-L497:   invokevirtual [767]
+-L500:   astore 6
+-L502:   getstatic [513]
+-L505:   aload 6
+-L507:   invokevirtual [742]
+ L510:   iload_1
+ L511:   bipush 8
+@@ -14318,38 +14296,4 @@
+ L654:   iand
+ L655:   istore 5
+-L657:   new [207]
+-L660:   dup
+-L661:   invokespecial [760]
+-L664:   ldc [156]
+-L666:   invokevirtual [765]
+-L669:   iload_1
+-L670:   invokevirtual [763]
+-L673:   ldc [171]
+-L675:   invokevirtual [765]
+-L678:   iload_0
+-L679:   invokevirtual [763]
+-L682:   ldc [104]
+-L684:   invokevirtual [765]
+-L687:   iload_2
+-L688:   invokevirtual [763]
+-L691:   ldc [104]
+-L693:   invokevirtual [765]
+-L696:   iload_3
+-L697:   invokevirtual [763]
+-L700:   ldc [104]
+-L702:   invokevirtual [765]
+-L705:   iload 4
+-L707:   invokevirtual [763]
+-L710:   ldc [104]
+-L712:   invokevirtual [765]
+-L715:   iload 5
+-L717:   invokevirtual [763]
+-L720:   ldc [103]
+-L722:   invokevirtual [765]
+-L725:   invokevirtual [767]
+-L728:   astore 6
+-L730:   getstatic [513]
+-L733:   aload 6
+-L735:   invokevirtual [742]
+ L738:   getstatic [421]
+ L741:   iload_1
+@@ -14373,18 +14317,4 @@
+ L775:   iand
+ L776:   istore_1
+-L777:   new [207]
+-L780:   dup
+-L781:   invokespecial [760]
+-L784:   ldc [156]
+-L786:   invokevirtual [765]
+-L789:   iload_1
+-L790:   invokevirtual [763]
+-L793:   ldc [170]
+-L795:   invokevirtual [765]
+-L798:   invokevirtual [767]
+-L801:   astore 6
+-L803:   getstatic [513]
+-L806:   aload 6
+-L808:   invokevirtual [742]
+ L811:   getstatic [421]
+ L814:   iload_1
+@@ -14410,23 +14340,4 @@
+ L852:   iadd
+ L853:   putstatic [390]
+-L856:   new [207]
+-L859:   dup
+-L860:   invokespecial [760]
+-L863:   ldc [156]
+-L865:   invokevirtual [765]
+-L868:   iload_1
+-L869:   invokevirtual [763]
+-L872:   ldc [168]
+-L874:   invokevirtual [765]
+-L877:   iload_0
+-L878:   invokestatic [744]
+-L881:   invokevirtual [765]
+-L884:   ldc [103]
+-L886:   invokevirtual [765]
+-L889:   invokevirtual [767]
+-L892:   astore 6
+-L894:   getstatic [513]
+-L897:   aload 6
+-L899:   invokevirtual [742]
+ L902:   getstatic [421]
+ L905:   iload_1
+@@ -14456,23 +14367,4 @@
+ L951:   iadd
+ L952:   putstatic [390]
+-L955:   new [207]
+-L958:   dup
+-L959:   invokespecial [760]
+-L962:   ldc [156]
+-L964:   invokevirtual [765]
+-L967:   iload_1
+-L968:   invokevirtual [763]
+-L971:   ldc [172]
+-L973:   invokevirtual [765]
+-L976:   iload_0
+-L977:   invokestatic [744]
+-L980:   invokevirtual [765]
+-L983:   ldc [103]
+-L985:   invokevirtual [765]
+-L988:   invokevirtual [767]
+-L991:   astore 6
+-L993:   getstatic [513]
+-L996:   aload 6
+-L998:   invokevirtual [742]
+ L1001:  getstatic [421]
+ L1004:  iload_1
+@@ -14523,29 +14415,7 @@
+ L1083:  istore_2
+ L1084:  sipush 255
+-L1087:  if_icmpne L1092
++L1087:  if_icmpne L1144
+ L1090:  iconst_m1
+ L1091:  istore_2
+-L1092:  new [207]
+-L1095:  dup
+-L1096:  invokespecial [760]
+-L1099:  ldc [156]
+-L1101:  invokevirtual [765]
+-L1104:  iload_1
+-L1105:  invokevirtual [763]
+-L1108:  ldc [175]
+-L1110:  invokevirtual [765]
+-L1113:  iload_0
+-L1114:  invokevirtual [763]
+-L1117:  ldc [104]
+-L1119:  invokevirtual [765]
+-L1122:  iload_2
+-L1123:  invokevirtual [763]
+-L1126:  ldc [103]
+-L1128:  invokevirtual [765]
+-L1131:  invokevirtual [767]
+-L1134:  astore 6
+-L1136:  getstatic [513]
+-L1139:  aload 6
+-L1141:  invokevirtual [742]
+ L1144:  iload_0
+ L1145:  ifge L1152
+@@ -14596,22 +14466,4 @@
+ L1230:  iand
+ L1231:  istore_0
+-L1232:  new [207]
+-L1235:  dup
+-L1236:  invokespecial [760]
+-L1239:  ldc [156]
+-L1241:  invokevirtual [765]
+-L1244:  iload_1
+-L1245:  invokevirtual [763]
+-L1248:  ldc [173]
+-L1250:  invokevirtual [765]
+-L1253:  iload_0
+-L1254:  invokevirtual [763]
+-L1257:  ldc [103]
+-L1259:  invokevirtual [765]
+-L1262:  invokevirtual [767]
+-L1265:  astore 6
+-L1267:  getstatic [513]
+-L1270:  aload 6
+-L1272:  invokevirtual [742]
+ L1275:  getstatic [421]
+ L1278:  iload_1
+@@ -14651,26 +14503,4 @@
+ L1340:  iand
+ L1341:  istore_2
+-L1342:  new [207]
+-L1345:  dup
+-L1346:  invokespecial [760]
+-L1349:  ldc [156]
+-L1351:  invokevirtual [765]
+-L1354:  iload_1
+-L1355:  invokevirtual [763]
+-L1358:  ldc [174]
+-L1360:  invokevirtual [765]
+-L1363:  iload_0
+-L1364:  invokevirtual [763]
+-L1367:  ldc [104]
+-L1369:  invokevirtual [765]
+-L1372:  iload_2
+-L1373:  invokevirtual [763]
+-L1376:  ldc [103]
+-L1378:  invokevirtual [765]
+-L1381:  invokevirtual [767]
+-L1384:  astore 6
+-L1386:  getstatic [513]
+-L1389:  aload 6
+-L1391:  invokevirtual [742]
+ L1394:  getstatic [421]
+ L1397:  iload_1
+@@ -14694,18 +14524,4 @@
+ L1429:  iand
+ L1430:  istore_1
+-L1431:  new [207]
+-L1434:  dup
+-L1435:  invokespecial [760]
+-L1438:  ldc [156]
+-L1440:  invokevirtual [765]
+-L1443:  iload_1
+-L1444:  invokevirtual [763]
+-L1447:  ldc [169]
+-L1449:  invokevirtual [765]
+-L1452:  invokevirtual [767]
+-L1455:  astore 6
+-L1457:  getstatic [513]
+-L1460:  aload 6
+-L1462:  invokevirtual [742]
+ L1465:  getstatic [421]
+ L1468:  iload_1
+@@ -14739,26 +14555,4 @@
+ L1526:  iadd
+ L1527:  putstatic [390]
+-L1530:  new [207]
+-L1533:  dup
+-L1534:  invokespecial [760]
+-L1537:  ldc [156]
+-L1539:  invokevirtual [765]
+-L1542:  iload_1
+-L1543:  invokevirtual [763]
+-L1546:  ldc [177]
+-L1548:  invokevirtual [765]
+-L1551:  iload_0
+-L1552:  invokevirtual [763]
+-L1555:  ldc [104]
+-L1557:  invokevirtual [765]
+-L1560:  iload_2
+-L1561:  invokevirtual [763]
+-L1564:  ldc [103]
+-L1566:  invokevirtual [765]
+-L1569:  invokevirtual [767]
+-L1572:  astore 6
+-L1574:  getstatic [513]
+-L1577:  aload 6
+-L1579:  invokevirtual [742]
+ L1582:  getstatic [421]
+ L1585:  iload_1
+@@ -14796,22 +14590,4 @@
+ L1643:  iand
+ L1644:  istore_0
+-L1645:  new [207]
+-L1648:  dup
+-L1649:  invokespecial [760]
+-L1652:  ldc [156]
+-L1654:  invokevirtual [765]
+-L1657:  iload_1
+-L1658:  invokevirtual [763]
+-L1661:  ldc [176]
+-L1663:  invokevirtual [765]
+-L1666:  iload_0
+-L1667:  invokevirtual [763]
+-L1670:  ldc [103]
+-L1672:  invokevirtual [765]
+-L1675:  invokevirtual [767]
+-L1678:  astore 6
+-L1680:  getstatic [513]
+-L1683:  aload 6
+-L1685:  invokevirtual [742]
+ L1688:  getstatic [421]
+ L1691:  iload_1
+@@ -14830,18 +14606,4 @@
+ L1716:  iand
+ L1717:  istore_1
+-L1718:  new [207]
+-L1721:  dup
+-L1722:  invokespecial [760]
+-L1725:  ldc [165]
+-L1727:  invokevirtual [765]
+-L1730:  iload_1
+-L1731:  invokevirtual [763]
+-L1734:  ldc [103]
+-L1736:  invokevirtual [765]
+-L1739:  invokevirtual [767]
+-L1742:  astore 6
+-L1744:  getstatic [513]
+-L1747:  aload 6
+-L1749:  invokevirtual [742]
+ L1752:  getstatic [421]
+ L1755:  iload_1
+@@ -14868,18 +14630,4 @@
+ L1798:  iand
+ L1799:  istore_1
+-L1800:  new [207]
+-L1803:  dup
+-L1804:  invokespecial [760]
+-L1807:  ldc [164]
+-L1809:  invokevirtual [765]
+-L1812:  iload_1
+-L1813:  invokevirtual [763]
+-L1816:  ldc [103]
+-L1818:  invokevirtual [765]
+-L1821:  invokevirtual [767]
+-L1824:  astore 6
+-L1826:  getstatic [513]
+-L1829:  aload 6
+-L1831:  invokevirtual [742]
+ L1834:  iload_1
+ L1835:  putstatic [392]
+@@ -14905,44 +14653,8 @@
+ L1875:  iand
+ L1876:  istore_0
+-L1877:  new [207]
+-L1880:  dup
+-L1881:  invokespecial [760]
+-L1884:  ldc [143]
+-L1886:  invokevirtual [765]
+-L1889:  iload_1
+-L1890:  invokevirtual [763]
+-L1893:  ldc [104]
+-L1895:  invokevirtual [765]
+-L1898:  iload_0
+-L1899:  invokevirtual [763]
+-L1902:  ldc [103]
+-L1904:  invokevirtual [765]
+-L1907:  invokevirtual [767]
+-L1910:  astore 6
+-L1912:  getstatic [513]
+-L1915:  aload 6
+-L1917:  invokevirtual [742]
+ L1920:  iload_1
+ L1921:  iload_0
+ L1922:  istore_1
+ L1923:  istore_0
+-L1924:  new [207]
+-L1927:  dup
+-L1928:  invokespecial [760]
+-L1931:  ldc [161]
+-L1933:  invokevirtual [765]
+-L1936:  iload_0
+-L1937:  invokevirtual [763]
+-L1940:  ldc [104]
+-L1942:  invokevirtual [765]
+-L1945:  iload_1
+-L1946:  invokevirtual [763]
+-L1949:  ldc [102]
+-L1951:  invokevirtual [765]
+-L1954:  invokevirtual [767]
+-L1957:  astore 6
+-L1959:  getstatic [513]
+-L1962:  aload 6
+-L1964:  invokevirtual [742]
+ L1967:  iload_0
+ L1968:  ifne L2121
+@@ -15373,22 +15085,4 @@
+ L2908:  iand
+ L2909:  istore_0
+-L2910:  new [207]
+-L2913:  dup
+-L2914:  invokespecial [760]
+-L2917:  ldc [155]
+-L2919:  invokevirtual [765]
+-L2922:  iload_1
+-L2923:  invokevirtual [763]
+-L2926:  ldc [104]
+-L2928:  invokevirtual [765]
+-L2931:  iload_0
+-L2932:  invokevirtual [763]
+-L2935:  ldc [103]
+-L2937:  invokevirtual [765]
+-L2940:  invokevirtual [767]
+-L2943:  astore 6
+-L2945:  getstatic [513]
+-L2948:  aload 6
+-L2950:  invokevirtual [742]
+ L2953:  getstatic [264]
+ L2956:  iload_1

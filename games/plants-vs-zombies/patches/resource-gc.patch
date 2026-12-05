@@ -1,0 +1,22 @@
+Let the VM collect on allocation pressure while loading the lawn art.
+
+--- a/ar.j
++++ b/ar.j
+@@ -390,7 +390,7 @@
+ L28:    iload_0
+ L29:    iastore
+         .catch [28] from L30 to L236 using L239
+-L30:    invokestatic [174]
++L30:    nop
+ L33:    new [27]
+ L36:    dup
+ L37:    getstatic [101]
+@@ -620,7 +620,7 @@
+ L106:   iload_0
+ L107:   iastore
+         .catch [28] from L108 to L162 using L165
+-L108:   invokestatic [174]
++L108:   nop
+ L111:   new [27]
+ L114:   dup
+ L115:   getstatic [101]
