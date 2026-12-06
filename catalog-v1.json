@@ -9,6 +9,37 @@
       "path": "games/doom",
       "distribution": "package",
       "tag_prefix": "doom/v",
+      "description": "Fight through both Freedoom campaigns or load your own Doom or Doom II IWAD.",
+      "controls": [
+        {
+          "input": "Menu",
+          "action": "Move forward and use doors or switches. Go back in menus."
+        },
+        {
+          "input": "Play/Pause",
+          "action": "Fire. Move down in menus."
+        },
+        {
+          "input": "Previous / Next",
+          "action": "Turn left or right. Adjust menu values."
+        },
+        {
+          "input": "Center",
+          "action": "Switch weapons or select a menu item."
+        },
+        {
+          "input": "Wheel",
+          "action": "Strafe left or right. Scroll through menus."
+        },
+        {
+          "input": "Toggle Hold, then unlock",
+          "action": "Open or close the Doom menu."
+        },
+        {
+          "input": "Hold Previous + Next for 1.5 seconds",
+          "action": "Exit to iPod."
+        }
+      ],
       "version": "1.4",
       "release": "https://github.com/RepriseOS/homebrew/releases/tag/doom/v1.4",
       "package": {
@@ -29,6 +60,29 @@
       "path": "games/gravity-defied",
       "distribution": "package",
       "tag_prefix": "gravity-defied/v",
+      "description": "Ride a trials bike over steep hills and land on both wheels to reach the finish.",
+      "controls": [
+        {
+          "input": "Center",
+          "action": "Accelerate or select a menu item."
+        },
+        {
+          "input": "Play/Pause",
+          "action": "Brake."
+        },
+        {
+          "input": "Previous / Next",
+          "action": "Lean backward or forward."
+        },
+        {
+          "input": "Menu",
+          "action": "Pause or go back. From the main menu, return to the iPod."
+        },
+        {
+          "input": "Wheel",
+          "action": "Scroll through menus."
+        }
+      ],
       "version": "0.8",
       "release": "https://github.com/RepriseOS/homebrew/releases/tag/gravity-defied/v0.8",
       "package": {
@@ -49,6 +103,29 @@
       "path": "games/bounce",
       "distribution": "package",
       "tag_prefix": "bounce/v",
+      "description": "Roll a red ball through hoops and jump over spikes to reach the exit.",
+      "controls": [
+        {
+          "input": "Previous / Next",
+          "action": "Roll left or right."
+        },
+        {
+          "input": "Center",
+          "action": "Jump or select."
+        },
+        {
+          "input": "Menu",
+          "action": "Open the game menu or go back."
+        },
+        {
+          "input": "Wheel / Play/Pause",
+          "action": "Scroll through menus or move down."
+        },
+        {
+          "input": "Toggle Hold, then unlock",
+          "action": "Open the phone keypad, soft keys, and Exit to iPod."
+        }
+      ],
       "version": "0.2",
       "release": "https://github.com/RepriseOS/homebrew/releases/tag/bounce/v0.2",
       "package": {
