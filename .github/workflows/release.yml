@@ -1,7 +1,13 @@
 name: Release homebrew
 on:
   push:
+    branches: [main]
     tags: ['*/v*']
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+  # GitHub evicts caches after seven days without access.
+  schedule:
+    - cron: '17 4 * * 1,4'
 
 permissions:
   contents: read
@@ -22,7 +28,7 @@ jobs:
           path: .sdk
           persist-credentials: false
           sparse-checkout: eapp-sdk
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         id: toolchain
         with:
           path: .sdk/toolchains/rockbox-arm
@@ -39,23 +45,33 @@ jobs:
           "$RUNNER_TEMP/rockbox/tools/rockboxdev.sh" --target=a \
             --prefix="$LAB/toolchains/rockbox-arm" --makeflags=-j8 \
             --builddir="$RUNNER_TEMP/arm-build" --dlwhere="$RUNNER_TEMP/arm-downloads"
+      - name: Save shared ARM compiler
+        if: github.ref == 'refs/heads/main' && steps.toolchain.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .sdk/toolchains/rockbox-arm
+          key: ${{ steps.toolchain.outputs.cache-primary-key }}
       - name: Install game build tools
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick zip unzip
       - name: Build tagged game
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         id: package
         env:
           MAGICK: convert
           TAG: ${{ github.ref_name }}
         run: python3 tools/release.py "$TAG"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - if: github.event_name == 'push' && github.ref_type == 'tag'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: package
           path: ${{ steps.package.outputs.asset }}
           if-no-files-found: error
 
   publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
