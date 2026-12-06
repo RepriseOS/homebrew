@@ -13,6 +13,24 @@ FIRST_PARTY = "RepriseOS/homebrew"
 VERSION = re.compile(r"[0-9]+(?:\.[0-9]+){1,2}")
 
 
+def game_details(slug, config):
+    description = config.get("description")
+    if not isinstance(description, str) or not description.strip():
+        raise ValueError(f"{slug} needs a game description")
+
+    controls = config.get("controls")
+    if not isinstance(controls, list) or not controls:
+        raise ValueError(f"{slug} needs a list of controls")
+    for index, control in enumerate(controls, start=1):
+        if not isinstance(control, dict) or set(control) != {"input", "action"}:
+            raise ValueError(f"{slug} control {index} needs an input and an action")
+        if not all(
+            isinstance(value, str) and value.strip() for value in control.values()
+        ):
+            raise ValueError(f"{slug} control {index} needs nonempty text")
+    return {"description": description, "controls": controls}
+
+
 def sources():
     registry = tomllib.loads((ROOT / "catalog/sources.toml").read_text())
     entries = []
@@ -49,6 +67,7 @@ def sources():
                 tag_prefix=config.get(
                     "tag_prefix", f"{slug}/v" if repo == FIRST_PARTY else "v"
                 ),
+                **(game_details(slug, config) if kind == "game" else {}),
             )
         )
     return entries
