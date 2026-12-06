@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 ID := reprise-doom
 NAME := Doom
-VERSION := 1.3
+VERSION := 1.4
 ICON := assets/doom-icon.png
 HEAP_KIB := 5120
 LAB ?= $(abspath $(realpath .)/../../../osos-lab)

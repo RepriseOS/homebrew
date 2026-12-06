@@ -1,4 +1,9 @@
 # First-party entries default to RepriseOS/homebrew, games/<slug>, and <slug>/v tags.
+[doom]
+name = "Doom"
+distribution = "package"
+id = "reprise-doom"
+
 [gravity-defied]
 name = "Gravity Defied"
 distribution = "package"
