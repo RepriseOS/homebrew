@@ -2,6 +2,26 @@
   "schema": 1,
   "entries": [
     {
+      "id": "reprise-doom",
+      "name": "Doom",
+      "kind": "game",
+      "repo": "RepriseOS/homebrew",
+      "path": "games/doom",
+      "distribution": "package",
+      "tag_prefix": "doom/v",
+      "version": "1.3",
+      "release": "https://github.com/RepriseOS/homebrew/releases/tag/doom/v1.3",
+      "package": {
+        "url": "https://github.com/RepriseOS/homebrew/releases/download/doom/v1.3/reprise-doom.zip",
+        "size": 21496320,
+        "sha256": "8026a62964b3837583edcb18b0eebc6f51d29ba00e019f00ff475fc400632843"
+      },
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/doom%2Fv1.3/games/doom",
+      "screenshots": [
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/doom%2Fv1.3/games/doom/screenshots/gameplay.png"
+      ]
+    },
+    {
       "id": "gravity-defied",
       "name": "Gravity Defied",
       "kind": "game",
