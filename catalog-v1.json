@@ -9,16 +9,16 @@
       "path": "games/doom",
       "distribution": "package",
       "tag_prefix": "doom/v",
-      "version": "1.3",
-      "release": "https://github.com/RepriseOS/homebrew/releases/tag/doom/v1.3",
+      "version": "1.4",
+      "release": "https://github.com/RepriseOS/homebrew/releases/tag/doom/v1.4",
       "package": {
-        "url": "https://github.com/RepriseOS/homebrew/releases/download/doom/v1.3/reprise-doom.zip",
-        "size": 21496320,
-        "sha256": "8026a62964b3837583edcb18b0eebc6f51d29ba00e019f00ff475fc400632843"
+        "url": "https://github.com/RepriseOS/homebrew/releases/download/doom/v1.4/reprise-doom.zip",
+        "size": 21496316,
+        "sha256": "643eb7ed930e93fc35c864a036e44e71fd3c11e3182ca72c0c3e4b9b6044c882"
       },
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/doom%2Fv1.3/games/doom",
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/doom%2Fv1.4/games/doom",
       "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/doom%2Fv1.3/games/doom/screenshots/gameplay.png"
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/doom%2Fv1.4/games/doom/screenshots/gameplay.png"
       ]
     },
     {
@@ -29,16 +29,16 @@
       "path": "games/gravity-defied",
       "distribution": "package",
       "tag_prefix": "gravity-defied/v",
-      "version": "0.7",
-      "release": "https://github.com/RepriseOS/homebrew/releases/tag/gravity-defied/v0.7",
+      "version": "0.8",
+      "release": "https://github.com/RepriseOS/homebrew/releases/tag/gravity-defied/v0.8",
       "package": {
-        "url": "https://github.com/RepriseOS/homebrew/releases/download/gravity-defied/v0.7/gravity-defied.zip",
-        "size": 360072,
-        "sha256": "1e2199a86ae720332335f4f9fe9ef333478e4e1f62085130d230d89e85b8f1b9"
+        "url": "https://github.com/RepriseOS/homebrew/releases/download/gravity-defied/v0.8/gravity-defied.zip",
+        "size": 1452650,
+        "sha256": "1c3a55502066fd8ccb7b8335a92917a6944de6233b671d54073bac6bcb2ef8f3"
       },
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/gravity-defied%2Fv0.7/games/gravity-defied",
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/gravity-defied%2Fv0.8/games/gravity-defied",
       "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/gravity-defied%2Fv0.7/games/gravity-defied/screenshots/gameplay.png"
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/gravity-defied%2Fv0.8/games/gravity-defied/screenshots/gameplay.png"
       ]
     },
     {
@@ -49,16 +49,16 @@
       "path": "games/bounce",
       "distribution": "package",
       "tag_prefix": "bounce/v",
-      "version": "0.1",
-      "release": "https://github.com/RepriseOS/homebrew/releases/tag/bounce/v0.1",
+      "version": "0.2",
+      "release": "https://github.com/RepriseOS/homebrew/releases/tag/bounce/v0.2",
       "package": {
-        "url": "https://github.com/RepriseOS/homebrew/releases/download/bounce/v0.1/bounce.zip",
-        "size": 359531,
-        "sha256": "cc55676719bbbcefccb825505a7166ba2042e46e03c9ad58a848e0aed50bcb80"
+        "url": "https://github.com/RepriseOS/homebrew/releases/download/bounce/v0.2/bounce.zip",
+        "size": 2409610,
+        "sha256": "2baf60764ce32e3297c9a38164598d7d4ffd47851ff994ed98f7fbcf49494bf6"
       },
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/bounce%2Fv0.1/games/bounce",
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/bounce%2Fv0.2/games/bounce",
       "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/bounce%2Fv0.1/games/bounce/screenshots/gameplay.png"
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/bounce%2Fv0.2/games/bounce/screenshots/gameplay.png"
       ]
     }
   ]
