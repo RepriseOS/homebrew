@@ -1,33 +1,8 @@
 # First-party entries default to RepriseOS/homebrew, games/<slug>, and <slug>/v tags.
-[doom]
-name = "Doom"
-distribution = "package"
-id = "reprise-doom"
-
 [gravity-defied]
 name = "Gravity Defied"
 distribution = "package"
 
 [bounce]
 name = "Bounce"
-distribution = "package"
-
-[diamond-rush]
-name = "Diamond Rush"
-distribution = "package"
-
-[sonic-unleashed]
-name = "Sonic Unleashed"
-distribution = "package"
-
-[block-breaker-deluxe-2]
-name = "Block Breaker Deluxe 2"
-distribution = "package"
-
-[worms-2007]
-name = "Worms 2007"
-distribution = "package"
-
-[plants-vs-zombies]
-name = "Plants vs. Zombies"
 distribution = "package"
