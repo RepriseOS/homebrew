@@ -14,9 +14,9 @@ PORT = Path(__file__).resolve().parent
 GAMES = PORT.parents[1]
 GAMES_INFO = {
     "block-breaker-deluxe-2": ("Block Breaker Deluxe 2", "0.1"),
-    "bounce": ("Bounce", "0.1"),
+    "bounce": ("Bounce", "0.2"),
     "diamond-rush": ("Diamond Rush", "0.1"),
-    "gravity-defied": ("Gravity Defied", "0.7"),
+    "gravity-defied": ("Gravity Defied", "0.8"),
     "plants-vs-zombies": ("Plants vs. Zombies", "0.1"),
     "sonic-unleashed": ("Sonic Unleashed", "0.1"),
     "worms-2007": ("Worms 2007", "0.1"),
