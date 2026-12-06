@@ -2,26 +2,6 @@
   "schema": 1,
   "entries": [
     {
-      "id": "reprise-doom",
-      "name": "Doom",
-      "kind": "game",
-      "repo": "RepriseOS/homebrew",
-      "path": "games/doom",
-      "distribution": "package",
-      "tag_prefix": "doom/v",
-      "version": "1.3",
-      "release": "https://github.com/RepriseOS/homebrew/releases/tag/doom/v1.3",
-      "package": {
-        "url": "https://github.com/RepriseOS/homebrew/releases/download/doom/v1.3/reprise-doom.zip",
-        "size": 21496320,
-        "sha256": "8026a62964b3837583edcb18b0eebc6f51d29ba00e019f00ff475fc400632843"
-      },
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/doom%2Fv1.3/games/doom",
-      "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/doom%2Fv1.3/games/doom/screenshots/gameplay.png"
-      ]
-    },
-    {
       "id": "gravity-defied",
       "name": "Gravity Defied",
       "kind": "game",
@@ -59,106 +39,6 @@
       "source_url": "https://github.com/RepriseOS/homebrew/tree/bounce%2Fv0.1/games/bounce",
       "screenshots": [
         "https://raw.githubusercontent.com/RepriseOS/homebrew/bounce%2Fv0.1/games/bounce/screenshots/gameplay.png"
-      ]
-    },
-    {
-      "id": "diamond-rush",
-      "name": "Diamond Rush",
-      "kind": "game",
-      "repo": "RepriseOS/homebrew",
-      "path": "games/diamond-rush",
-      "distribution": "package",
-      "tag_prefix": "diamond-rush/v",
-      "version": "0.1",
-      "release": "https://github.com/RepriseOS/homebrew/releases/tag/diamond-rush/v0.1",
-      "package": {
-        "url": "https://github.com/RepriseOS/homebrew/releases/download/diamond-rush/v0.1/diamond-rush.zip",
-        "size": 605698,
-        "sha256": "57f989fa28869cf7687f4280a8c375e86a12c89bbc82ac558af8632eaf63f896"
-      },
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/diamond-rush%2Fv0.1/games/diamond-rush",
-      "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/diamond-rush%2Fv0.1/games/diamond-rush/screenshots/gameplay.png"
-      ]
-    },
-    {
-      "id": "sonic-unleashed",
-      "name": "Sonic Unleashed",
-      "kind": "game",
-      "repo": "RepriseOS/homebrew",
-      "path": "games/sonic-unleashed",
-      "distribution": "package",
-      "tag_prefix": "sonic-unleashed/v",
-      "version": "0.1",
-      "release": "https://github.com/RepriseOS/homebrew/releases/tag/sonic-unleashed/v0.1",
-      "package": {
-        "url": "https://github.com/RepriseOS/homebrew/releases/download/sonic-unleashed/v0.1/sonic-unleashed.zip",
-        "size": 1092273,
-        "sha256": "724e14685ed7d7cfdfea5ff2fc1b187265c8fdfdedbd7575b69b319e6d567bea"
-      },
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/sonic-unleashed%2Fv0.1/games/sonic-unleashed",
-      "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/sonic-unleashed%2Fv0.1/games/sonic-unleashed/screenshots/gameplay.png"
-      ]
-    },
-    {
-      "id": "block-breaker-deluxe-2",
-      "name": "Block Breaker Deluxe 2",
-      "kind": "game",
-      "repo": "RepriseOS/homebrew",
-      "path": "games/block-breaker-deluxe-2",
-      "distribution": "package",
-      "tag_prefix": "block-breaker-deluxe-2/v",
-      "version": "0.1",
-      "release": "https://github.com/RepriseOS/homebrew/releases/tag/block-breaker-deluxe-2/v0.1",
-      "package": {
-        "url": "https://github.com/RepriseOS/homebrew/releases/download/block-breaker-deluxe-2/v0.1/block-breaker-deluxe-2.zip",
-        "size": 680265,
-        "sha256": "6b718bc7a660378cc27b61b01dd9cebd123c4cb189d236f81e5197f463078532"
-      },
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/block-breaker-deluxe-2%2Fv0.1/games/block-breaker-deluxe-2",
-      "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/block-breaker-deluxe-2%2Fv0.1/games/block-breaker-deluxe-2/screenshots/gameplay.png"
-      ]
-    },
-    {
-      "id": "worms-2007",
-      "name": "Worms 2007",
-      "kind": "game",
-      "repo": "RepriseOS/homebrew",
-      "path": "games/worms-2007",
-      "distribution": "package",
-      "tag_prefix": "worms-2007/v",
-      "version": "0.1",
-      "release": "https://github.com/RepriseOS/homebrew/releases/tag/worms-2007/v0.1",
-      "package": {
-        "url": "https://github.com/RepriseOS/homebrew/releases/download/worms-2007/v0.1/worms-2007.zip",
-        "size": 604632,
-        "sha256": "3b4cebfc7afd79f2bcb31f3027a3ee073f6af0f7bcc69f533e77f735fd5f785a"
-      },
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/worms-2007%2Fv0.1/games/worms-2007",
-      "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/worms-2007%2Fv0.1/games/worms-2007/screenshots/gameplay.png"
-      ]
-    },
-    {
-      "id": "plants-vs-zombies",
-      "name": "Plants vs. Zombies",
-      "kind": "game",
-      "repo": "RepriseOS/homebrew",
-      "path": "games/plants-vs-zombies",
-      "distribution": "package",
-      "tag_prefix": "plants-vs-zombies/v",
-      "version": "0.1",
-      "release": "https://github.com/RepriseOS/homebrew/releases/tag/plants-vs-zombies/v0.1",
-      "package": {
-        "url": "https://github.com/RepriseOS/homebrew/releases/download/plants-vs-zombies/v0.1/plants-vs-zombies.zip",
-        "size": 1652248,
-        "sha256": "8cf95cd95f35e78b77420813b7756caf14a40c7aaec0c3fa243cf9a4b1bbcaf8"
-      },
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/plants-vs-zombies%2Fv0.1/games/plants-vs-zombies",
-      "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/plants-vs-zombies%2Fv0.1/games/plants-vs-zombies/screenshots/gameplay.png"
       ]
     }
   ]
