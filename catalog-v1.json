@@ -165,12 +165,16 @@
           "action": "Pause. The menu resumes, starts a new game, shows the high scores and help, and quits with or without saving. From the main menu, saves and returns to the iPod."
         }
       ],
-      "version": null,
-      "release": null,
-      "package": null,
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/games/2048",
+      "version": "1.0",
+      "release": "https://github.com/RepriseOS/homebrew/releases/tag/2048/v1.0",
+      "package": {
+        "url": "https://github.com/RepriseOS/homebrew/releases/download/2048/v1.0/2048.zip",
+        "size": 36025,
+        "sha256": "5adf0e309655cbed222c3b09d3ef3d7577cc20e436b80c52519ae6d9bca78caf"
+      },
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/2048%2Fv1.0/games/2048",
       "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/games/2048/screenshots/gameplay.png"
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/2048%2Fv1.0/games/2048/screenshots/gameplay.png"
       ]
     },
     {
@@ -208,12 +212,16 @@
           "action": "Open the menu: resume, new game, help, high scores, sounds on or off, quit."
         }
       ],
-      "version": null,
-      "release": null,
-      "package": null,
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/games/spacerocks",
+      "version": "1.0",
+      "release": "https://github.com/RepriseOS/homebrew/releases/tag/spacerocks/v1.0",
+      "package": {
+        "url": "https://github.com/RepriseOS/homebrew/releases/download/spacerocks/v1.0/spacerocks.zip",
+        "size": 81752,
+        "sha256": "6b8ca585ab015ac356f561f5e58959d4f42989481acfa00d9de9bcbb3b0e8361"
+      },
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/spacerocks%2Fv1.0/games/spacerocks",
       "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/games/spacerocks/screenshots/gameplay.png"
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/spacerocks%2Fv1.0/games/spacerocks/screenshots/gameplay.png"
       ]
     },
     {
@@ -251,12 +259,16 @@
           "action": "Open the menu: resume, new game, help, high scores, sounds and Tap Menu to Fire on or off, quit."
         }
       ],
-      "version": null,
-      "release": null,
-      "package": null,
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/games/invadrox",
+      "version": "1.0",
+      "release": "https://github.com/RepriseOS/homebrew/releases/tag/invadrox/v1.0",
+      "package": {
+        "url": "https://github.com/RepriseOS/homebrew/releases/download/invadrox/v1.0/invadrox.zip",
+        "size": 94047,
+        "sha256": "4ff02845ff7ed598516c3b0d8db65daca6f0db846177c89772d4e82f6e12c496"
+      },
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/invadrox%2Fv1.0/games/invadrox",
       "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/games/invadrox/screenshots/gameplay.png"
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/invadrox%2Fv1.0/games/invadrox/screenshots/gameplay.png"
       ]
     },
     {
@@ -267,12 +279,16 @@
       "path": "apps/dice",
       "distribution": "package",
       "tag_prefix": "dice/v",
-      "version": null,
-      "release": null,
-      "package": null,
-      "source_url": "https://github.com/RepriseOS/homebrew/tree/HEAD/apps/dice",
+      "version": "1.0",
+      "release": "https://github.com/RepriseOS/homebrew/releases/tag/dice/v1.0",
+      "package": {
+        "url": "https://github.com/RepriseOS/homebrew/releases/download/dice/v1.0/dice.zip",
+        "size": 44609,
+        "sha256": "f37aae07c311e88cc7fe840e199fb932209fd8c144600cb37cc298cbe2d7c5d5"
+      },
+      "source_url": "https://github.com/RepriseOS/homebrew/tree/dice%2Fv1.0/apps/dice",
       "screenshots": [
-        "https://raw.githubusercontent.com/RepriseOS/homebrew/HEAD/apps/dice/screenshots/gameplay.png"
+        "https://raw.githubusercontent.com/RepriseOS/homebrew/dice%2Fv1.0/apps/dice/screenshots/gameplay.png"
       ]
     }
   ]
