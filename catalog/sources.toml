@@ -61,3 +61,16 @@ controls = [
     { input = "Menu", action = "Open the menu: resume, new game, help, high scores, sounds on or off, quit." },
 ]
 distribution = "package"
+
+[invadrox]
+name = "Invadrox"
+description = "Move the cannon and shoot the invaders before they land."
+controls = [
+    { input = "Wheel", action = "Move the cannon. Scroll through menus." },
+    { input = "Previous / Next", action = "Move the cannon while held." },
+    { input = "Center", action = "Fire, one shot at a time. Select a menu item." },
+    { input = "Touch the top of the wheel", action = "Fire, when Tap Menu to Fire is on in the menu." },
+    { input = "Play/Pause", action = "Pause and resume. The Hold switch pauses too. Center resumes too." },
+    { input = "Menu", action = "Open the menu: resume, new game, help, high scores, sounds and Tap Menu to Fire on or off, quit." },
+]
+distribution = "package"
