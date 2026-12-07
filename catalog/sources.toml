@@ -37,3 +37,45 @@ controls = [
     { input = "Toggle Hold, then unlock", action = "Open the phone keypad, soft keys, and Exit to iPod." },
 ]
 distribution = "package"
+
+[2048]
+name = "2048"
+description = "Slide the tiles and join equal numbers until one tile reads 2048."
+controls = [
+    { input = "Touch the top, right, bottom or left of the wheel", action = "Slide the tiles that way. Clicks do not slide." },
+    { input = "Center", action = "Take back the last move. Select a menu item." },
+    { input = "Wheel", action = "Scroll through menus." },
+    { input = "Menu", action = "Pause. The menu resumes, starts a new game, shows the high scores and help, and quits with or without saving. From the main menu, saves and returns to the iPod." },
+]
+distribution = "package"
+
+[spacerocks]
+name = "Spacerocks"
+description = "Turn the ship with the wheel, shoot the asteroids and dodge the UFO."
+controls = [
+    { input = "Wheel", action = "Turn the ship. Scroll through menus." },
+    { input = "Center", action = "Fire. Hold to keep firing. Select a menu item." },
+    { input = "Next", action = "Thrust. Hold to keep thrusting." },
+    { input = "Previous", action = "Hyperspace: the ship stops and reappears somewhere else." },
+    { input = "Play/Pause", action = "Pause and resume. The Hold switch pauses too. Center resumes too." },
+    { input = "Menu", action = "Open the menu: resume, new game, help, high scores, sounds on or off, quit." },
+]
+distribution = "package"
+
+[invadrox]
+name = "Invadrox"
+description = "Move the cannon and shoot the invaders before they land."
+controls = [
+    { input = "Wheel", action = "Move the cannon. Scroll through menus." },
+    { input = "Previous / Next", action = "Move the cannon while held." },
+    { input = "Center", action = "Fire, one shot at a time. Select a menu item." },
+    { input = "Touch the top of the wheel", action = "Fire, when Tap Menu to Fire is on in the menu." },
+    { input = "Play/Pause", action = "Pause and resume. The Hold switch pauses too. Center resumes too." },
+    { input = "Menu", action = "Open the menu: resume, new game, help, high scores, sounds and Tap Menu to Fire on or off, quit." },
+]
+distribution = "package"
+
+[dice]
+name = "Dice"
+kind = "app"
+distribution = "package"

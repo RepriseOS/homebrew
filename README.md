@@ -5,10 +5,11 @@ Games and apps for the RepriseOS Homebrew extension.
 | [![Doom gameplay](games/doom/screenshots/gameplay.png)](games/doom/)<br>[Doom](games/doom/) | [![Gravity Defied gameplay](games/gravity-defied/screenshots/gameplay.png)](games/gravity-defied/)<br>[Gravity Defied](games/gravity-defied/) | [![Bounce gameplay](games/bounce/screenshots/gameplay.png)](games/bounce/)<br>[Bounce](games/bounce/) | [![Diamond Rush gameplay](games/diamond-rush/screenshots/gameplay.png)](games/diamond-rush/)<br>[Diamond Rush (WIP)](games/diamond-rush/) |
 |:---:|:---:|:---:|:---:|
 | [![Sonic Unleashed gameplay](games/sonic-unleashed/screenshots/gameplay.png)](games/sonic-unleashed/)<br>[Sonic Unleashed (WIP)](games/sonic-unleashed/) | [![Block Breaker Deluxe 2 gameplay](games/block-breaker-deluxe-2/screenshots/gameplay.png)](games/block-breaker-deluxe-2/)<br>[Block Breaker Deluxe 2 (WIP)](games/block-breaker-deluxe-2/) | [![Worms 2007 gameplay](games/worms-2007/screenshots/gameplay.png)](games/worms-2007/)<br>[Worms 2007 (WIP)](games/worms-2007/) | [![Plants vs. Zombies gameplay](games/plants-vs-zombies/screenshots/gameplay.png)](games/plants-vs-zombies/)<br>[Plants vs. Zombies (WIP)](games/plants-vs-zombies/) |
+| [![2048 gameplay](games/2048/screenshots/gameplay.png)](games/2048/)<br>[2048](games/2048/) | [![Spacerocks gameplay](games/spacerocks/screenshots/gameplay.png)](games/spacerocks/)<br>[Spacerocks](games/spacerocks/) | [![Invadrox gameplay](games/invadrox/screenshots/gameplay.png)](games/invadrox/)<br>[Invadrox](games/invadrox/) | [![Dice gameplay](apps/dice/screenshots/gameplay.png)](apps/dice/)<br>[Dice](apps/dice/) |
 
 ## Install
 
-Enable the Homebrew extension. Extract a release ZIP at the root of the iPod, or copy a built game folder into `/Reprise/Games/`. Eject the iPod and open **Extras → Games**. Game saves live separately under `/Reprise/Data/Games/`.
+Enable the Homebrew extension. Extract a release ZIP at the root of the iPod, or copy a built game folder into `/Reprise/Games/` or an app folder into `/Reprise/Apps/`. Eject the iPod and open **Extras → Games** or **Extras → Apps**. Saves live separately under `/Reprise/Data/Games/` and `/Reprise/Data/Apps/`.
 
 ## Build
 
