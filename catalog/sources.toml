@@ -48,3 +48,16 @@ controls = [
     { input = "Menu", action = "Pause. The menu resumes, starts a new game, shows the high scores and help, and quits with or without saving. From the main menu, saves and returns to the iPod." },
 ]
 distribution = "package"
+
+[spacerocks]
+name = "Spacerocks"
+description = "Turn the ship with the wheel, shoot the asteroids and dodge the UFO."
+controls = [
+    { input = "Wheel", action = "Turn the ship. Scroll through menus." },
+    { input = "Center", action = "Fire. Hold to keep firing. Select a menu item." },
+    { input = "Next", action = "Thrust. Hold to keep thrusting." },
+    { input = "Previous", action = "Hyperspace: the ship stops and reappears somewhere else." },
+    { input = "Play/Pause", action = "Pause and resume. The Hold switch pauses too. Center resumes too." },
+    { input = "Menu", action = "Open the menu: resume, new game, help, high scores, sounds on or off, quit." },
+]
+distribution = "package"
