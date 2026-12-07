@@ -2,6 +2,9 @@
 ID := spacerocks
 NAME := Spacerocks
 VERSION := 1.0
+AUTHOR := RepriseOS contributors
+LICENSE := GPL-3.0-only
+REPOSITORY := https://github.com/RepriseOS/homebrew
 SOURCES := main.c game.c
 ICON := icon.png
 FILES := fire.wav thrust.wav explode.wav ship.wav ufo.wav \

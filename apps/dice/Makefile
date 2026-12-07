@@ -2,6 +2,9 @@
 ID := dice
 NAME := Dice
 VERSION := 1.0
+AUTHOR := RepriseOS contributors
+LICENSE := GPL-3.0-only
+REPOSITORY := https://github.com/RepriseOS/homebrew
 KIND := app
 SOURCES := main.c dice.c solids.c
 ICON := icon.png
