@@ -9,6 +9,7 @@ import zipfile
 from pathlib import Path
 
 import prepare_game
+import resource_pack
 
 PORT = Path(__file__).resolve().parent
 GAMES = PORT.parents[1]
@@ -78,6 +79,7 @@ def build(game, profile, release, java_heap_kib=None):
         link(core / filename, assets / filename)
     link(Path(os.environ["SDK"]) / "LICENSE-MIT", assets / "COPYING.EAPP-SDK")
     link(GAMES / "doom/vendor/newlib/COPYING.NEWLIB", assets / "COPYING.NEWLIB")
+    external = resource_pack.build(core, assets, output, sound)
     prepared = output / "game.jar"
     prepare_game.build(game, jar, prepared, profile=profile)
     jar = prepared
@@ -148,6 +150,7 @@ def build(game, profile, release, java_heap_kib=None):
         f"VERSION={version}",
         f"PROFILE={int(profile)}",
         f"SOUND={int(sound)}",
+        "EXTERNAL_RESOURCES=" + " ".join(external),
     ]
     if release:
         archive = folder / "build/release" / f"{package_id}.zip"

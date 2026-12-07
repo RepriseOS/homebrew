@@ -1,5 +1,6 @@
 #include "eapp.h"
 #include "platform.h"
+#include "resources.h"
 #include "osos-2.0.5.h"
 #include <pcsl_file.h>
 #include <limits.h>
@@ -12,6 +13,7 @@
 struct handle {
     char path[256];
     struct eapp_file *reader;
+    const unsigned char *packed;
     unsigned char *data;
     long pos, size;
     int dirty, archive;
@@ -155,16 +157,35 @@ int pcsl_file_open(const pcsl_string *name, int flags, void **out)
         return 0;
     }
     if (saved) h->reader = eapp_data_open(saved,EAPP_FILE_READ);
-    if (!h->reader) h->reader = eapp_file_open(h->path);
-    if (!h->reader && !(write && (flags & PCSL_FILE_O_CREAT))) goto fail;
+    if (!h->reader) {
+        if (phone_resource_directory(h->path)) {
+            const struct phone_resource *resource = phone_resource_find(h->path);
+            if (resource && resource->offset >= 0) {
+                h->packed = phone_resource_data(resource);
+                if (!h->packed) goto fail;
+                h->size = resource->size;
+            } else if (resource) {
+                h->reader = eapp_file_open(resource->path);
+            }
+        } else {
+            h->reader = eapp_file_open(h->path);
+        }
+    }
+    int exists = h->reader || h->packed;
+    if (!exists && !(write && (flags & PCSL_FILE_O_CREAT))) goto fail;
     if (h->reader) h->size = eapp_file_size(h->reader);
     if (write) {
         if (flags & PCSL_FILE_O_TRUNC) h->size = 0;
         if (h->size) {
             h->data = malloc(h->size);
-            if (!h->data || eapp_file_read(h->reader,h->data,h->size) != h->size) goto fail;
+            if (!h->data) goto fail;
+            if (h->packed)
+                memcpy(h->data, h->packed, h->size);
+            else if (eapp_file_read(h->reader, h->data, h->size) != h->size)
+                goto fail;
         }
-        h->dirty = !h->reader || (flags & PCSL_FILE_O_TRUNC);
+        h->packed = NULL;
+        h->dirty = !exists || (flags & PCSL_FILE_O_TRUNC);
         if (flags & PCSL_FILE_O_APPEND) h->pos = h->size;
         if (h->reader) eapp_file_close(h->reader);
         h->reader = NULL;
@@ -203,14 +224,14 @@ int pcsl_file_read(void *file, unsigned char *buf, long n)
     if (h->reader) return eapp_file_read(h->reader,buf,n);
     if (h->pos >= h->size) return 0;
     if (n > h->size-h->pos) n = h->size-h->pos;
-    memcpy(buf,h->data+h->pos,n);
+    if (n) memcpy(buf, (h->packed ? h->packed : h->data) + h->pos, n);
     h->pos += n;
     return n;
 }
 int pcsl_file_truncate(void *file, long size)
 {
     struct handle *h = file;
-    if (h->archive || h->reader || size < 0) return -1;
+    if (h->archive || h->reader || h->packed || size < 0) return -1;
     if (size > h->size) {
         unsigned char *data = realloc(h->data,size);
         if (!data) return -1;
@@ -223,7 +244,7 @@ int pcsl_file_truncate(void *file, long size)
 int pcsl_file_write(void *file, unsigned char *buf, long n)
 {
     struct handle *h = file;
-    if (h->archive || h->reader || n < 0 || n > LONG_MAX-h->pos) return -1;
+    if (h->archive || h->reader || h->packed || n < 0 || n > LONG_MAX-h->pos) return -1;
     if (h->pos+n > h->size && pcsl_file_truncate(h,h->pos+n)) return -1;
     if (n) memcpy(h->data+h->pos,buf,n);
     h->pos += n; h->dirty = 1;
@@ -263,7 +284,8 @@ jchar pcsl_file_getpathseparator(void) { return ':'; }
 struct listing {
     struct eapp_directory *package;
     int user_handle;
-    unsigned remaining;
+    unsigned remaining, resource_index;
+    int resource_folder;
     char folder[256], prefix[256];
 };
 
@@ -274,7 +296,8 @@ void *pcsl_file_openfilelist(const pcsl_string *pattern)
     char *slash = strrchr(l->folder, '/');
     if (slash) { strcpy(l->prefix, slash + 1); *slash = 0; }
     else { strcpy(l->prefix, l->folder); l->folder[0] = 0; }
-    l->package = eapp_directory_open(l->folder, 0);
+    l->resource_folder = phone_resource_directory(l->folder);
+    if (!l->resource_folder) l->package = eapp_directory_open(l->folder, 0);
     l->user_handle = -1;
     if (!strcmp(l->folder, "appdb")) {
         struct GameFileRequest *req = eapp_request_new(GameFileRequest_ListDirectory);
@@ -287,39 +310,45 @@ void *pcsl_file_openfilelist(const pcsl_string *pattern)
             GameDirectory_ReleaseList((int)req->handle);
         }
     }
-    if (!l->package && l->user_handle < 0) { free(l); return NULL; }
+    if (!l->resource_folder && !l->package && l->user_handle < 0) { free(l); return NULL; }
     return l;
 }
 
 int pcsl_file_getnextentry(void *file, const pcsl_string *pattern, pcsl_string *result)
 {
-    (void)pattern;
     struct listing *l = file;
     if (!l) return -1;
+    size_t prefix_bytes = strlen(l->prefix);
     struct eapp_directory_entry entry;
     for (;;) {
-        if (l->remaining) {
+        const char *name = entry.name;
+        int from_user = l->remaining != 0;
+        if (from_user) {
             --l->remaining;
             int status = GameDirectory_ReadEntry(l->user_handle, entry.name, sizeof entry.name,
                                                  &entry.is_directory);
             if (status == GameDirectoryStatus_Last) l->remaining = 0;
             else if (status != GameDirectoryStatus_More) return -1;
-        } else {
-            if (!l->package || eapp_directory_read(l->package, &entry) <= 0) return -1;
-            if (entry.is_directory || strncmp(entry.name, l->prefix, strlen(l->prefix))) continue;
-            if (l->user_handle >= 0) {
-                struct eapp_file *override = eapp_data_open(entry.name, EAPP_FILE_READ);
-                if (override) { eapp_file_close(override); continue; }
-            }
+        } else if (l->resource_folder) {
+            name = phone_resource_next(l->folder, &l->resource_index);
+            if (!name) return -1;
+            entry.is_directory = 0;
+        } else if (!l->package || eapp_directory_read(l->package, &entry) <= 0) {
+            return -1;
         }
-        if (entry.is_directory || entry.name[0] == '.' || strncmp(entry.name, l->prefix, strlen(l->prefix))) continue;
-        char path[512];
-        size_t length = strlen(l->folder), bytes = strlen(entry.name);
-        if (length + 1 + bytes >= sizeof path) return -1;
-        memcpy(path, l->folder, length);
-        if (length) path[length++] = '/';
-        memcpy(path + length, entry.name, bytes + 1);
-        return pcsl_string_convert_from_utf8((const jbyte *)path, length + bytes, result) == PCSL_STRING_OK ? 0 : -1;
+        if (entry.is_directory || name[0] == '.' || strncmp(name, l->prefix, prefix_bytes)) continue;
+        if (!from_user && l->user_handle >= 0) {
+            struct eapp_file *override = eapp_data_open(name, EAPP_FILE_READ);
+            if (override) { eapp_file_close(override); continue; }
+        }
+        /* RMS removes the original pattern by length, including any leading "./". */
+        const char *suffix = name + prefix_bytes;
+        pcsl_string tail;
+        if (pcsl_string_convert_from_utf8((const jbyte *)suffix, strlen(suffix), &tail) != PCSL_STRING_OK)
+            return -1;
+        pcsl_string_status status = pcsl_string_cat(pattern, &tail, result);
+        pcsl_string_free(&tail);
+        return status == PCSL_STRING_OK ? 0 : -1;
     }
 }
 

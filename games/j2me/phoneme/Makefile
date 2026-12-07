@@ -26,6 +26,7 @@ $(EMBED)/render-midi: audio/render.c $(EMBED)/.ready
 
 test:
 	python3 tests/frame_times.py
+	python3 tests/test_resources.py
 	@mkdir -p build
 	$(CC) -std=c11 -Wall -Wextra -Werror -I$(SDK) tests/display.c phoneme_display.c -o build/test-display
 	build/test-display

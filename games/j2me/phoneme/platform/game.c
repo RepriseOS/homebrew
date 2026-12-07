@@ -1,4 +1,5 @@
 #include "api.h"
+#include "resources.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -6,6 +7,7 @@ extern int runMidlet(int, char **);
 extern void platform_init(void), platform_shutdown(void);
 extern int ipod_configure_heap(const char *setting);
 extern void ipod_report(int);
+extern void ipod_print(const char *, unsigned);
 extern void run_entry(void (*entry)(void));
 static const struct phone_host *host;
 static int image_block_min_bytes;
@@ -37,6 +39,11 @@ static void run(void)
     char *args[] = {"runMidlet", "-classpathext", "game.jar", "internal", midlet};
     platform_init();
     setenv("MIDP_HOME", ".", 1);
+    if (!phone_resources_load()) {
+        ipod_print("Cannot load resources.pak", sizeof("Cannot load resources.pak") - 1);
+        ipod_report(-1);
+        return;
+    }
     if (!ipod_configure_heap(heap)) { ipod_report(-1); return; }
 #ifdef PHONE_MEDIA
     setenv("PHONEME_SOUNDBANK", "lib/soundbank.sf2", 1);

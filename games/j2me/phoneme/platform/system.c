@@ -1,4 +1,5 @@
 #include "api.h"
+#include "resources.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -31,6 +32,8 @@ bool _ZN5JVMOs20check_compiler_timerEv(void) { return (++budget_checks % 32 == 0
 void OsMisc_flush_icache(void *ptr, int size) { eapp_cache_sync_code(ptr, size); }
 bool __wrap_OsFile_exists(const char *name)
 {
+    while (!strncmp(name, "./", 2)) name += 2;
+    if (phone_resource_directory(name)) return phone_resource_find(name) != NULL;
     struct eapp_file *file = eapp_file_open(name);
     if (!file) return false;
     eapp_file_close(file);
@@ -140,6 +143,7 @@ extern void ipod_close_archive(void);
 void platform_shutdown(void)
 {
     ipod_close_archive();
+    phone_resources_free();
     ipod_free(reserved_heap);
     reserved_heap = NULL;
 #ifdef PHONE_MEDIA
