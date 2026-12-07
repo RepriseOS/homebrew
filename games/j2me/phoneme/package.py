@@ -13,6 +13,8 @@ import resource_pack
 
 PORT = Path(__file__).resolve().parent
 GAMES = PORT.parents[1]
+PHONEME_URL = "https://github.com/slrmoon/j2me-funkey-rgnano"
+HOMEBREW_URL = "https://github.com/RepriseOS/homebrew"
 GAMES_INFO = {
     "block-breaker-deluxe-2": ("Block Breaker Deluxe 2", "0.1"),
     "bounce": ("Bounce", "0.2"),
@@ -43,6 +45,43 @@ def link(target, location):
 def configure(path, value):
     if not path.exists() or path.read_text() != value:
         path.write_text(value)
+
+
+def phoneme_rev():
+    """The phoneME revision the Dockerfile builds."""
+    for line in (PORT / "Dockerfile").read_text().splitlines():
+        if line.startswith("ARG PHONEME_REV="):
+            return line.split("=", 1)[1].strip()
+    raise ValueError("Dockerfile names no PHONEME_REV")
+
+
+def notice(game, version, sound):
+    """The NOTICE of a package: where the runtime's source is and what it includes."""
+    text = (
+        "This package runs the game on phoneME, the Java ME runtime (CLDC VM and\n"
+        "MIDP), under GPL-2.0-only. COPYING.phoneME holds the licence.\n\n"
+        f"The runtime is built from {PHONEME_URL}\n"
+        f"at revision {phoneme_rev()}.\n"
+        f"The patch and the iPod platform code are in {HOMEBREW_URL}\n"
+        f"at tag {game}/v{version}, in games/j2me/phoneme.\n\n"
+        "The runtime includes the Independent JPEG Group's JPEG software.\n"
+        "This software is based in part on the work of the Independent JPEG\n"
+        "Group. COPYING.IJG holds its terms.\n\n"
+        "This product includes cryptographic software written by Eric Young\n"
+        "(eay@cryptsoft.com): the MD5, SHA-1 and MD2 code of the runtime.\n"
+        "COPYING.SSLeay holds its notice.\n"
+    )
+    if sound:
+        text += (
+            "\nThe audio engine includes TinySoundFont (lib/LICENSE.TinySoundFont),\n"
+            "minimp3 (lib/LICENSE.minimp3) and the TimGM6mb sound bank\n"
+            "(lib/LICENSE.TimGM6mb). Its MLD synthesizer includes a C port of\n"
+            "SquirrelJME's MA3Sampler under MPL-2.0 (lib/LICENSE.MPL-2.0). The\n"
+            "source is runtime/midp/src/media-sdl/reference/native/fkaudio/fka_mld.c\n"
+            "at the phoneME revision above. Its log and pow follow fdlibm 5.3 by Sun\n"
+            "Microsystems, whose notice that file keeps.\n"
+        )
+    return text
 
 
 def build(game, profile, release, java_heap_kib=None):
@@ -77,6 +116,9 @@ def build(game, profile, release, java_heap_kib=None):
     core = PORT / "build/core"
     for filename in ("appdb", "lib", "COPYING.phoneME"):
         link(core / filename, assets / filename)
+    for filename in ("COPYING.IJG", "COPYING.SSLeay"):
+        link(PORT / filename, assets / filename)
+    configure(assets / "NOTICE", notice(game, version, sound))
     link(Path(os.environ["SDK"]) / "LICENSE-MIT", assets / "COPYING.EAPP-SDK")
     link(GAMES / "doom/vendor/newlib/COPYING.NEWLIB", assets / "COPYING.NEWLIB")
     external = resource_pack.build(core, assets, output, sound)
