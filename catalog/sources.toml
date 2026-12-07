@@ -74,3 +74,8 @@ controls = [
     { input = "Menu", action = "Open the menu: resume, new game, help, high scores, sounds and Tap Menu to Fire on or off, quit." },
 ]
 distribution = "package"
+
+[dice]
+name = "Dice"
+kind = "app"
+distribution = "package"
