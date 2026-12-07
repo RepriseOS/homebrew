@@ -1,4 +1,4 @@
-"""Build the installable game ZIP for a first-party release tag."""
+"""Build the installable ZIP of a first-party game or app for a release tag."""
 
 import argparse
 import os
@@ -18,7 +18,7 @@ def build(tag):
         if tag.startswith(prefix) and VERSION.fullmatch(tag[len(prefix) :]):
             break
     else:
-        raise ValueError(f"No packaged first-party game matches {tag}")
+        raise ValueError(f"No packaged first-party game or app matches {tag}")
 
     port = ROOT / entry["path"]
     if port == ROOT / "games/doom":
@@ -29,10 +29,11 @@ def build(tag):
     subprocess.run(["make", "-j8", "release", "PROFILE=0"], cwd=port, check=True)
 
     package_id = entry["id"]
+    folder = "Apps" if entry["kind"] == "app" else "Games"
     asset = port / "build/release" / f"{package_id}.zip"
     with zipfile.ZipFile(asset) as archive:
         manifest = plistlib.loads(
-            archive.read(f"Reprise/Games/{package_id}/Manifest.plist")
+            archive.read(f"Reprise/{folder}/{package_id}/Manifest.plist")
         )
         if manifest["GUID"] != package_id or tag != prefix + manifest["Version"]:
             raise ValueError(
@@ -46,7 +47,7 @@ def build(tag):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("tag", help="game folder and version, e.g. bounce/v0.1")
+    parser.add_argument("tag", help="package folder and version, e.g. bounce/v0.1")
     args = parser.parse_args()
     asset = build(args.tag)
     print(asset)

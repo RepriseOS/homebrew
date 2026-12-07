@@ -8,7 +8,7 @@ Games and apps for the RepriseOS Homebrew extension.
 
 ## Install
 
-Enable the Homebrew extension. Extract a release ZIP at the root of the iPod, or copy a built game folder into `/Reprise/Games/`. Eject the iPod and open **Extras → Games**. Game saves live separately under `/Reprise/Data/Games/`.
+Enable the Homebrew extension. Extract a release ZIP at the root of the iPod, or copy a built game folder into `/Reprise/Games/` or an app folder into `/Reprise/Apps/`. Eject the iPod and open **Extras → Games** or **Extras → Apps**. Saves live separately under `/Reprise/Data/Games/` and `/Reprise/Data/Apps/`.
 
 ## Build
 
