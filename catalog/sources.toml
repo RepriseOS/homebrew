@@ -37,3 +37,14 @@ controls = [
     { input = "Toggle Hold, then unlock", action = "Open the phone keypad, soft keys, and Exit to iPod." },
 ]
 distribution = "package"
+
+[2048]
+name = "2048"
+description = "Slide the tiles and join equal numbers until one tile reads 2048."
+controls = [
+    { input = "Touch the top, right, bottom or left of the wheel", action = "Slide the tiles that way. Clicks do not slide." },
+    { input = "Center", action = "Take back the last move. Select a menu item." },
+    { input = "Wheel", action = "Scroll through menus." },
+    { input = "Menu", action = "Pause. The menu resumes, starts a new game, shows the high scores and help, and quits with or without saving. From the main menu, saves and returns to the iPod." },
+]
+distribution = "package"
