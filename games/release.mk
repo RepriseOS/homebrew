@@ -5,6 +5,8 @@ RELEASE_FILES ?= $(FILES)
 release: $(OUT)/$(ID).eapp $(ICON) $(RELEASE_FILES) $(NAMES) $(EAPP_PICTURE_FILES) $(EAPP_MODULE_ELFS)
 	python3 $(SDK)/eapp-pack --zip --kind $(KIND) --id $(ID) --name "$(NAME)" \
 	    $(if $(NAMES),--names $(NAMES)) --version "$(VERSION)" \
+	    $(call eapp_field,author,AUTHOR) $(call eapp_field,license,LICENSE) \
+	    $(call eapp_field,repository,REPOSITORY) \
 	    --image $< --icon $(ICON) --symbols $(EAPP_SYMBOLS) \
 	    --heap-kib $(HEAP_KIB) --out "$(RELEASE_OUT)" $(EAPP_PICTURES) \
 	    $(if $(strip $(MODULES)),--elf $(OUT)/$(ID).elf --prefix $(CROSS_COMPILE) \

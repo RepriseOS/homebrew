@@ -2,6 +2,9 @@
 ID := reprise-doom
 NAME := Doom
 VERSION := 1.4
+AUTHOR := RepriseOS contributors
+LICENSE := GPL-3.0-only
+REPOSITORY := https://github.com/RepriseOS/homebrew
 ICON := assets/doom-icon.png
 HEAP_KIB := 5120
 LAB ?= $(abspath $(realpath .)/../../../osos-lab)

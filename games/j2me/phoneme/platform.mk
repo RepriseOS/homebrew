@@ -1,5 +1,8 @@
 # The SDK resolves resources relative to the per-game staging directory.
 KIND := game
+AUTHOR := RepriseOS contributors
+LICENSE := GPL-2.0-only
+REPOSITORY := https://github.com/RepriseOS/homebrew
 ICON := icon.png
 HEAP_KIB := 5120
 CORE := $(PORT)/build/core
