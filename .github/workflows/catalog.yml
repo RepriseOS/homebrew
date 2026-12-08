@@ -33,6 +33,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/catalog.py --released
       - name: Update catalog branch
+        id: publish
         run: |
           out="$RUNNER_TEMP/catalog"
           ref=$(git ls-remote --heads origin refs/heads/catalog)
@@ -48,4 +49,13 @@ jobs:
           if ! git -C "$out" diff --cached --quiet; then
             git -C "$out" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore: refresh homebrew catalog'
             git -C "$out" push origin HEAD:refs/heads/catalog
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Request static site rebuild
+        if: steps.publish.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          DEPLOY_HOOK: ${{ secrets.SITE_DEPLOY_HOOK }}
+        run: |
+          if [[ -n "$DEPLOY_HOOK" ]]; then
+            curl --fail --silent --show-error --retry 2 -X POST "$DEPLOY_HOOK" -o /dev/null
           fi
