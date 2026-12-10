@@ -1,0 +1,38 @@
+Copyright (C) RepriseOS contributors
+
+GPL-2.0-only. Provided as is, without warranty of any kind.
+
+Source: github.com/RepriseOS/homebrew
+
+Contributors:
+lgreitis (Maintainer)
+
+GPL-2.0-only applies to the phoneME runtime.
+
+Licence for the RepriseOS iPod platform code and game patches without licence terms in their source: TBD.
+
+The iPod platform code and phoneME patches are in https://github.com/RepriseOS/homebrew at bounce/v0.2, in games/j2me/phoneme.
+
+game.jar contains the handset game. Its code, artwork and audio retain their original rights.
+
+The C library is newlib 4.5.0.20241231 (sourceware.org/newlib). COPYING.NEWLIB contains its copyright notices and licence texts.
+
+Original mobile game by Nokia.
+
+phoneME. Source: https://github.com/slrmoon/j2me-funkey-rgnano at d5c6a2f5f46e2e321f270b8a2b2cf29b1abdf7bd. Used for the Java ME runtime (CLDC VM and MIDP). GPL-2.0-only.
+
+Independent JPEG Group JPEG software. Used for the runtime's JPEG support. IJG. This software is based in part on the work of the Independent JPEG Group.
+
+Eric Young's cryptographic software. Used for the runtime's MD5, SHA-1 and MD2 code. Original-SSLeay. This product includes cryptographic software written by Eric Young (eay@cryptsoft.com).
+
+TinySoundFont by Bernhard Schelling. Source: https://github.com/slrmoon/j2me-funkey-rgnano at d5c6a2f5f46e2e321f270b8a2b2cf29b1abdf7bd, runtime/midp/src/media-sdl/reference/native/tinysoundfont. Used for the audio engine's SoundFont player. MIT.
+
+minimp3 by lieff. Source: github.com/lieff/minimp3. Used for the audio engine's MP3 decoder. CC0-1.0.
+
+TimGM6mb SoundFont by Tim Brechbill and David Bolton. Source: github.com/musescore/musescore-old, commit 90c33ef9d87b3f5ff92efd3b07d89eb455fb1fef. Used for the sound bank. GPL-2.0-only. Samples that Tim Brechbill did not create are public domain or GPL licensed.
+
+fdlibm by Sun Microsystems, Inc. Source: netlib.org/fdlibm. Used for the log and pow of the MLD synthesizer. fdlibm.
+
+SquirrelJME MA3Sampler by SquirrelJME and Stephanie Gawroriski. Source: https://github.com/slrmoon/j2me-funkey-rgnano at d5c6a2f5f46e2e321f270b8a2b2cf29b1abdf7bd, runtime/midp/src/media-sdl/reference/native/fkaudio/fka_mld.c. Used for the C port of the MLD synthesizer. MPL-2.0. The MLD parser, player and MA-3 operator, note and channel code come from the Keitai Wiki Community Music Implementation by Guy Perfect. It is public domain (Unlicense).
+
+The licence texts are in the LICENSE file.

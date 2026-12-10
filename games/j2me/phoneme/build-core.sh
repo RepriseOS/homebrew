@@ -41,6 +41,7 @@ cp "$MEHOME/pcsl/network/stubs/pcsl_network_md.h" /out/inc/
 cp "$MIDP_OUTPUT_DIR/classes.zip" /out/midp-classes.zip
 cp "$JVMBuildSpace/classes.zip" /out/cldc-classes.zip
 cp /usr/share/common-licenses/GPL-2 /out/COPYING.phoneME
+cp /usr/share/common-licenses/MPL-2.0 /out/lib/LICENSE.MPL-2.0
 cp "$MEHOME/midp/src/media-sdl/reference/native/tinysoundfont/LICENSE.TinySoundFont" /out/lib/
 cp "$MEHOME/midp/src/media-sdl/reference/native/fkaudio/LICENSE.minimp3" /out/lib/
 

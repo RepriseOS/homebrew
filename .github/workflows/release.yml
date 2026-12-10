@@ -24,10 +24,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: RepriseOS/repriseos
-          ref: 07a7c007256cb0b0c132da184d9d3c5459dd483f
+          ref: c3f5188b7c7a939fc10d8262732a46010fc33b55
           path: .sdk
           persist-credentials: false
           sparse-checkout: eapp-sdk
+      - name: Check package credits
+        run: |
+          make check check-written-credits SDK="$LAB/eapp-sdk"
+          python3 -m unittest discover -s tests
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         id: toolchain
         with:

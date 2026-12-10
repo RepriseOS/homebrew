@@ -1,10 +1,12 @@
 """Build an independently installable phoneME edition from the handset game."""
 
 import argparse
+import json
 import os
 import subprocess
 import sys
 import tempfile
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -13,6 +15,8 @@ import resource_pack
 
 PORT = Path(__file__).resolve().parent
 GAMES = PORT.parents[1]
+PHONEME_URL = "https://github.com/slrmoon/j2me-funkey-rgnano"
+HOMEBREW_URL = "https://github.com/RepriseOS/homebrew"
 GAMES_INFO = {
     "block-breaker-deluxe-2": ("Block Breaker Deluxe 2", "0.1"),
     "bounce": ("Bounce", "0.2"),
@@ -45,6 +49,186 @@ def configure(path, value):
         path.write_text(value)
 
 
+def phoneme_rev():
+    """The phoneME revision the Dockerfile builds."""
+    for line in (PORT / "Dockerfile").read_text().splitlines():
+        if line.startswith("ARG PHONEME_REV="):
+            return line.split("=", 1)[1].strip()
+    raise ValueError("Dockerfile names no PHONEME_REV")
+
+
+# What each game's README credits for the handset game.
+GAME_CREDITS = {
+    "block-breaker-deluxe-2": "Original mobile game by Gameloft.",
+    "bounce": "Original mobile game by Nokia.",
+    "diamond-rush": None,
+    "gravity-defied": "Based on the Gravity Defied GDTR edition (gdtr.net/handbook/tools/).",
+    "plants-vs-zombies": "Mobile edition by Electronic Arts.",
+    "sonic-unleashed": "Sonic by SEGA. Mobile edition by Gameloft.",
+    "worms-2007": "Mobile edition published by THQ Wireless.",
+}
+
+
+def contributors_of(game):
+    """The game's list from tools/contributors.py."""
+    path = GAMES / game / "contributors.toml"
+    if not path.exists():
+        return []
+    with open(path, "rb") as file:
+        return tomllib.load(file).get("contributors", [])
+
+
+def package_credits(game, version, sound):
+    paragraphs = [
+        "GPL-2.0-only applies to the phoneME runtime.",
+        "Licence for the RepriseOS iPod platform code and game patches without"
+        " licence terms in their source: TBD.",
+        f"The iPod platform code and phoneME patches are in {HOMEBREW_URL}"
+        f" at {game}/v{version}, in games/j2me/phoneme.",
+        "game.jar contains the handset game. Its code, artwork and audio retain"
+        " their original rights.",
+        "The C library is newlib 4.5.0.20241231 (sourceware.org/newlib)."
+        " COPYING.NEWLIB contains its copyright notices and licence texts.",
+    ]
+    if GAME_CREDITS[game]:
+        paragraphs.append(GAME_CREDITS[game])
+
+    package = {
+        "copyright": ["RepriseOS contributors"],
+        "contributors": contributors_of(game),
+        "license": "GPL-2.0-only",
+        "notice": "\n\n".join(paragraphs),
+    }
+    parts = [
+        {
+            "name": "phoneME",
+            "source": f"{PHONEME_URL} at {phoneme_rev()}",
+            "used_for": "the Java ME runtime (CLDC VM and MIDP)",
+            "license": "GPL-2.0-only",
+            "copyright": ["1990-2007 Sun Microsystems, Inc."],
+        },
+        {
+            "name": "Independent JPEG Group JPEG software",
+            "used_for": "the runtime's JPEG support",
+            "license": "IJG",
+            "copyright": ["1991-1998 Thomas G. Lane"],
+            "license_file": str(PORT / "COPYING.IJG"),
+            "notice": "This software is based in part on the work of the Independent JPEG Group.",
+        },
+        {
+            "name": "Eric Young's cryptographic software",
+            "used_for": "the runtime's MD5, SHA-1 and MD2 code",
+            "license": "LicenseRef-Original-SSLeay",
+            "license_file": str(PORT / "COPYING.SSLeay"),
+            "notice": "This product includes cryptographic software written by Eric Young (eay@cryptsoft.com).",
+        },
+    ]
+    if sound:
+        fork = f"{PHONEME_URL} at {phoneme_rev()}"
+        parts.extend(
+            [
+                {
+                    "name": "TinySoundFont",
+                    "by": "Bernhard Schelling",
+                    "source": f"{fork}, runtime/midp/src/media-sdl/reference/native/tinysoundfont",
+                    "used_for": "the audio engine's SoundFont player",
+                    "license": "MIT",
+                    "copyright": [
+                        "2017-2023 Bernhard Schelling (Based on SFZero, Copyright (C) 2012 Steve Folta, https://github.com/stevefolta/SFZero)"
+                    ],
+                },
+                {
+                    "name": "minimp3",
+                    "by": "lieff",
+                    "source": "github.com/lieff/minimp3",
+                    "used_for": "the audio engine's MP3 decoder",
+                    "license": "CC0-1.0",
+                },
+                {
+                    "name": "TimGM6mb SoundFont",
+                    "by": "Tim Brechbill and David Bolton",
+                    "source": "github.com/musescore/musescore-old, commit 90c33ef9d87b3f5ff92efd3b07d89eb455fb1fef",
+                    "used_for": "the sound bank",
+                    "license": "GPL-2.0-only",
+                    "copyright": ["2004 Tim Brechbill", "2010 David Bolton"],
+                    "notice": "Samples that Tim Brechbill did not create are public domain or GPL licensed.",
+                },
+                {
+                    "name": "fdlibm",
+                    "by": "Sun Microsystems, Inc.",
+                    "source": "netlib.org/fdlibm",
+                    "used_for": "the log and pow of the MLD synthesizer",
+                    "license": "LicenseRef-fdlibm",
+                    "license_file": str(PORT / "COPYING.fdlibm"),
+                },
+                {
+                    "name": "SquirrelJME MA3Sampler",
+                    "by": "SquirrelJME and Stephanie Gawroriski",
+                    "source": f"{fork}, runtime/midp/src/media-sdl/reference/native/fkaudio/fka_mld.c",
+                    "used_for": "the C port of the MLD synthesizer",
+                    "license": "MPL-2.0",
+                    "notice": "The MLD parser, player and MA-3 operator, note and channel code come from the Keitai Wiki Community Music Implementation by Guy Perfect. It is public domain (Unlicense).",
+                },
+            ]
+        )
+    if game == "plants-vs-zombies":
+        parts.append(
+            {
+                "name": "Plants vs. Zombies iPod port code",
+                "source": "github.com/RepriseOS/homebrew, games/plants-vs-zombies",
+                "used_for": "the port code and patches",
+                "license": "MIT",
+                "license_file": str(GAMES / game / "LICENSE.port"),
+            }
+        )
+
+    tables = [("[package]", package), *(("[[part]]", part) for part in parts)]
+    blocks = []
+    for header, fields in tables:
+        assignments = [
+            f"{key} = {json.dumps(value, ensure_ascii=False)}"
+            for key, value in fields.items()
+        ]
+        blocks.append("\n".join([header, *assignments]))
+    return "\n\n".join(blocks) + "\n"
+
+
+def check_credits():
+    sys.path.insert(0, os.environ["SDK"])
+    from eapp_package import text_files
+
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / "credits.toml"
+        for game, (name, version) in GAMES_INFO.items():
+            configure(path, package_credits(game, version, game in SOUND_GAMES))
+            text_files(path, "game", name, HOMEBREW_URL)
+            print(f"{game}: credits OK")
+
+
+def write_credits(check_only):
+    """Writes NOTICE and LICENSE into each Java ME game's folder, or lists the
+    files that differ."""
+    sys.path.insert(0, os.environ["SDK"])
+    import credits
+
+    stale = []
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / "credits.toml"
+        for game, (name, version) in GAMES_INFO.items():
+            configure(path, package_credits(game, version, game in SOUND_GAMES))
+            stale += credits.write_files(
+                path,
+                kind="game",
+                name=name,
+                repository=HOMEBREW_URL,
+                out=GAMES / game,
+                check_only=check_only,
+            )
+    for file in stale:
+        print(("out of date: " if check_only else "wrote ") + file)
+    return 1 if stale and check_only else 0
+
+
 def build(game, profile, release, java_heap_kib=None):
     if profile and release:
         raise ValueError("Timing is available for local builds only")
@@ -75,9 +259,9 @@ def build(game, profile, release, java_heap_kib=None):
     sound = game in SOUND_GAMES
     configure(output / "settings.txt", f"sound={int(sound)}\nprofile={int(profile)}\n")
     core = PORT / "build/core"
-    for filename in ("appdb", "lib", "COPYING.phoneME"):
+    for filename in ("appdb", "lib"):
         link(core / filename, assets / filename)
-    link(Path(os.environ["SDK"]) / "LICENSE-MIT", assets / "COPYING.EAPP-SDK")
+    configure(assets / "credits.toml", package_credits(game, version, sound))
     link(GAMES / "doom/vendor/newlib/COPYING.NEWLIB", assets / "COPYING.NEWLIB")
     external = resource_pack.build(core, assets, output, sound)
     prepared = output / "game.jar"
@@ -168,8 +352,23 @@ def build(game, profile, release, java_heap_kib=None):
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument("game", choices=GAMES_INFO)
-    args.add_argument("action", choices=("all", "release"))
+    args.add_argument("game", choices=GAMES_INFO, nargs="?")
+    args.add_argument("action", choices=("all", "release"), nargs="?")
+    args.add_argument(
+        "--check-credits",
+        action="store_true",
+        help="check the credits of every Java ME game",
+    )
+    args.add_argument(
+        "--write-credits",
+        action="store_true",
+        help="write NOTICE and LICENSE for every Java ME game",
+    )
+    args.add_argument(
+        "--check-written-credits",
+        action="store_true",
+        help="fail when a Java ME game's NOTICE or LICENSE differs",
+    )
     args.add_argument("--profile", choices=("0", "1"), default="0")
     args.add_argument(
         "--java-heap-kib",
@@ -177,6 +376,13 @@ if __name__ == "__main__":
         help="cap the Java heap for a device-matched replay",
     )
     options = args.parse_args()
+    if options.check_credits:
+        check_credits()
+        sys.exit(0)
+    if options.write_credits or options.check_written_credits:
+        sys.exit(write_credits(options.check_written_credits))
+    if options.game is None or options.action is None:
+        args.error("specify a game and an action")
     build(
         options.game,
         options.profile == "1",
