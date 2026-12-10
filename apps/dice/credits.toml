@@ -1,0 +1,19 @@
+[package]
+copyright = ["RepriseOS contributors"]
+contributors = ["paviro (Maintainer)"]
+license = "GPL-3.0-only"
+notice = """
+Dice builds against the Khronos Group's OpenGL ES 1.1 headers
+(github.com/KhronosGroup). GLES/gl.h is Copyright 2013-2026 The Khronos
+Group Inc., MIT. GLES/glplatform.h is Copyright 2017-2020 The Khronos Group
+Inc., Apache-2.0. KHR/khrplatform.h is Copyright (c) 2008-2018 The Khronos
+Group Inc., MIT. The package contains no code from them.
+"""
+
+[[part]]
+name = "Rockbox Dice"
+by = "Brandon Low"
+source = "github.com/Rockbox/rockbox, apps/plugins/dice.c"
+used_for = "the dice, their side counts and the roll"
+license = "GPL-2.0-or-later"
+copyright = ["2005 Brandon Low"]

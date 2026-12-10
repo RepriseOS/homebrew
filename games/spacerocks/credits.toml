@@ -1,0 +1,20 @@
+[package]
+copyright = ["RepriseOS contributors"]
+contributors = ["paviro (Maintainer)"]
+license = "GPL-3.0-only"
+
+[[part]]
+name = "Rockbox Spacerocks"
+by = "Mat Holton"
+source = "github.com/Rockbox/rockbox, apps/plugins/spacerocks.c"
+used_for = "the game and the outlines the icon is drawn from"
+license = "GPL-2.0-or-later"
+copyright = ["2006 Mat Holton"]
+
+[[part]]
+name = "Rockbox high score table"
+by = "Linus Nielsen Feltzing"
+source = "github.com/Rockbox/rockbox, apps/plugins/lib/highscore.c"
+used_for = "the high score table"
+license = "GPL-2.0-or-later"
+copyright = ["2005 Linus Nielsen Feltzing"]

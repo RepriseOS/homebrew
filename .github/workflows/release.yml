@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: RepriseOS/repriseos
-          ref: 07a7c007256cb0b0c132da184d9d3c5459dd483f
+          ref: d4a672d2c0cf63cd2dbe374c6b85653d95ecb97a
           path: .sdk
           persist-credentials: false
           sparse-checkout: eapp-sdk
