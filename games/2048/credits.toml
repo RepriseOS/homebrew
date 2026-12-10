@@ -1,0 +1,21 @@
+[package]
+copyright = ["RepriseOS contributors"]
+contributors = ["paviro (Maintainer)"]
+license = "GPL-3.0-only"
+
+[[part]]
+name = "Rockbox 2048"
+by = "Franklin Wei"
+source = "github.com/Rockbox/rockbox, apps/plugins/2048.c and apps/plugins/bitmaps/native/_2048_tiles.48x48x24.bmp"
+used_for = "the game, the tile artwork and the icon cut from it"
+license = "GPL-2.0-or-later"
+copyright = ["2014 Franklin Wei"]
+notice = "Rockbox's 2048 is a clone of 2048 by Gabriele Cirulli."
+
+[[part]]
+name = "Rockbox high score table"
+by = "Linus Nielsen Feltzing"
+source = "github.com/Rockbox/rockbox, apps/plugins/lib/highscore.c"
+used_for = "the high score table"
+license = "GPL-2.0-or-later"
+copyright = ["2005 Linus Nielsen Feltzing"]

@@ -1,0 +1,47 @@
+[package]
+copyright = ["RepriseOS contributors"]
+contributors = ["lgreitis (Maintainer)", "paviro (Maintainer)"]
+license = "GPL-3.0-only"
+notice = """
+Local builds include the Doom shareware episode (doom1.wad) by id Software.
+Release archives carry Freedoom. The C library is newlib 4.5.0.20241231
+(sourceware.org/newlib). COPYING.NEWLIB contains its copyright notices and
+licence texts.
+"""
+
+[[part]]
+name = "DoomGeneric"
+by = "ozkl, based on Doom and Chocolate Doom"
+source = "github.com/ozkl/doomgeneric at dcb7a8d"
+used_for = "the Doom engine"
+license = "GPL-2.0-or-later"
+copyright = [
+    "1993-1996 id Software, Inc.",
+    "2005-2014 Simon Howard",
+    "1993-2008 Raven Software",
+    "2005, 2006 Andrey Budko",
+    "2006 Ben Ryves",
+]
+
+[[part]]
+name = "GnuPG SHA-1"
+source = "github.com/ozkl/doomgeneric, doomgeneric/sha1.c"
+used_for = "the Doom engine's SHA-1 checksums"
+license = "GPL-3.0-or-later"
+copyright = ["1998, 1999, 2000, 2001 Free Software Foundation, Inc."]
+
+[[part]]
+name = "Freedoom 0.13.0"
+source = "freedoom.github.io"
+used_for = "Freedoom Phase 1 and Phase 2"
+license = "BSD-3-Clause"
+license_file = "LICENSE.freedoom"
+notice = "CREDITS.txt lists the contributors. CREDITS-MUSIC.txt lists the music tracks and their authors."
+
+[[part]]
+name = "Nano-Java"
+by = "mostazaniikkkk"
+source = "github.com/mostazaniikkkk/Nano-Java, src/audio at 12e4f9b"
+used_for = "the music synthesizer"
+license = "CC0-1.0"
+license_file = "synth/LICENSE"

@@ -1,14 +1,13 @@
 # The SDK resolves resources relative to the per-game staging directory.
 KIND := game
 AUTHOR := RepriseOS contributors
-LICENSE := GPL-2.0-only
 REPOSITORY := https://github.com/RepriseOS/homebrew
 ICON := icon.png
 HEAP_KIB := 5120
 CORE := $(PORT)/build/core
 GAMES := $(abspath $(PORT)/../..)
 NEWLIB := $(GAMES)/doom/build/newlib/arm-elf-eabi/newlib
-FILES := game.jar midlet.txt heap.txt NOTICE COPYING.phoneME COPYING.IJG COPYING.SSLeay COPYING.NEWLIB COPYING.EAPP-SDK resources.pak $(EXTERNAL_RESOURCES)
+FILES := game.jar midlet.txt heap.txt COPYING.NEWLIB resources.pak $(EXTERNAL_RESOURCES)
 SOURCES := host.c phoneme_display.c switch.c module.c controls.c bindings.c
 MODULES := midp
 midp_SOURCES := imports.c game.c system.c files.c resources.c $(if $(filter 1,$(SOUND)),music.c) newlib_glue.c pcsl_network.c pcsl_socket.c pcsl_serversocket.c pcsl_datagram.c

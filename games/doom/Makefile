@@ -3,16 +3,15 @@ ID := reprise-doom
 NAME := Doom
 VERSION := 1.4
 AUTHOR := RepriseOS contributors
-LICENSE := GPL-3.0-only
 REPOSITORY := https://github.com/RepriseOS/homebrew
 ICON := assets/doom-icon.png
 HEAP_KIB := 5120
 LAB ?= $(abspath $(realpath .)/../../../osos-lab)
 SDK ?= $(LAB)/eapp-sdk
 CROSS_COMPILE ?= $(LAB)/toolchains/rockbox-arm/bin/arm-elf-eabi-
+# Keep newlib's combined notices in the package as COPYING.NEWLIB.
 FILES := assets/doom1.wad assets/freedoom1.wad assets/freedoom2.wad \
-    assets/COPYING.txt assets/CREDITS.txt assets/CREDITS-MUSIC.txt \
-    COPYING.DOOM COPYING.NEWLIB COPYING.EAPP-SDK COPYING.REPRISEOS synth/LICENSE
+    assets/CREDITS.txt assets/CREDITS-MUSIC.txt COPYING.NEWLIB
 include $(SDK)/eapp.mk
 
 ENGINE := vendor/doomgeneric/doomgeneric
@@ -56,13 +55,7 @@ $(OUT)/port/newlib_glue.o: $(SDK)/runtime/newlib_glue.c Makefile $(SDK)/eapp.mk
 	$(CC) $(DOOM_CFLAGS) -MMD -MP -c $< -o $@
 -include $(PORT_OBJECTS:.o=.d) $(ENGINE_OBJECTS:.o=.d)
 
-COPYING.DOOM: vendor/doomgeneric/LICENSE
-	cp $< $@
 COPYING.NEWLIB: vendor/newlib/COPYING.NEWLIB
-	cp $< $@
-COPYING.EAPP-SDK: $(SDK)/LICENSE-MIT
-	cp $< $@
-COPYING.REPRISEOS: $(LAB)/COPYING
 	cp $< $@
 
 $(OUT)/port/synth.o: synth/synth.c Makefile

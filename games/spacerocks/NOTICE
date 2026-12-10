@@ -1,0 +1,14 @@
+Copyright (C) RepriseOS contributors
+
+GPL-3.0-only. Provided as is, without warranty of any kind.
+
+Source: github.com/RepriseOS/homebrew
+
+Contributors:
+paviro (Maintainer)
+
+Rockbox Spacerocks by Mat Holton. Source: github.com/Rockbox/rockbox, apps/plugins/spacerocks.c. Used for the game and the outlines the icon is drawn from. GPL-2.0-or-later, used here under GPL-3.0-only.
+
+Rockbox high score table by Linus Nielsen Feltzing. Source: github.com/Rockbox/rockbox, apps/plugins/lib/highscore.c. Used for the high score table. GPL-2.0-or-later, used here under GPL-3.0-only.
+
+The licence texts are in the LICENSE file.
