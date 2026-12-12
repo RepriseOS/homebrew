@@ -1,6 +1,8 @@
 """Apply the catalog's iPod controls and handset resource fixes to a phoneME JAR."""
 
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -43,6 +45,9 @@ def build(game, source, target, profile=False):
     if bounce_trace:
         scripts = (*scripts, "LevelTrace.java")
         helpers = (*helpers, "com/nokia/mid/appl/boun/LevelTrace")
+    if not patches and not helpers:
+        shutil.copyfile(source, target)
+        return
     polled_wheel = game in ("diamond-rush", "worms-2007")
     if polled_wheel:
         helpers = (*helpers, "reprise/WheelSteps")
@@ -145,7 +150,10 @@ def build(game, source, target, profile=False):
                     pack = entry.filename.split(".", 1)[0]
                     if (
                         (game == "sonic-unleashed" and (pack.isdigit() or pack == "EN"))
-                        or (game == "plants-vs-zombies" and entry.filename == "re")
+                        or (
+                            game == "plants-vs-zombies"
+                            and re.fullmatch(r"re|i[0-9]+", entry.filename)
+                        )
                         or (store_classes and entry.filename.endswith(".class"))
                         or (game == "bounce" and entry.filename.startswith("levels/"))
                     ):

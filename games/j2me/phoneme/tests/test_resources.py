@@ -28,6 +28,7 @@ class ResourcePackTest(unittest.TestCase):
                 index = (root / "resource_index.h").read_text()
                 pack = (root / "resources.pak").read_bytes()
                 self.assertEqual(pack, b"seedskin")
+                self.assertIn("#define RESOURCE_CHECKSUM 0x47a93e5du", index)
                 entries = re.findall(r'\{"([^"]+)", (-?\d+), (\d+)\}', index)
                 standalone = {"lib/soundbank.sf2", "lib/LICENSE.bank"}
                 self.assertEqual(set(external), standalone if sound else set())

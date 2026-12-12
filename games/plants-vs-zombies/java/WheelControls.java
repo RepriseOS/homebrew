@@ -18,7 +18,7 @@ final class WheelControls {
 
     static int lawnInput(int[] directions, int held) {
         if (be.b == 0) lawnTile = be.a;
-        if ((held & PLAY) != 0) collectSun();
+        if ((held & PLAY) != 0) collectPickups();
         if (held == 0) return 0;
 
         int wheel = direction(held, WHEEL_BACK, WHEEL_FORWARD);
@@ -58,11 +58,11 @@ final class WheelControls {
         return 0;
     }
 
-    private static void collectSun() {
+    private static void collectPickups() {
         for (int offset = 0; offset < bn.a.length; offset += bn.g) {
             int type = bn.a[offset];
             int state = bn.a[offset + bn.e];
-            if (type >= 0 && type <= 2 && (state == 0 || state == 2)) {
+            if (type >= 0 && type <= 3 && (state == 0 || state == 2)) {
                 bn.a(offset / bn.g);
             }
         }

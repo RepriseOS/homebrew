@@ -8,6 +8,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+import graphics_pack
 import prepare_game
 import resource_pack
 
@@ -16,19 +17,16 @@ GAMES = PORT.parents[1]
 GAMES_INFO = {
     "block-breaker-deluxe-2": ("Block Breaker Deluxe 2", "0.1"),
     "bounce": ("Bounce", "0.2"),
+    "crazy-penguin-catapult": ("Crazy Penguin Catapult", "0.1"),
     "diamond-rush": ("Diamond Rush", "0.1"),
+    "gangstar-crime-city": ("Gangstar: Crime City", "0.1"),
+    "god-of-war-betrayal": ("God of War: Betrayal", "0.1"),
     "gravity-defied": ("Gravity Defied", "0.8"),
     "plants-vs-zombies": ("Plants vs. Zombies", "0.1"),
+    "pyramid-bloxx": ("Pyramid Bloxx", "0.1"),
     "sonic-unleashed": ("Sonic Unleashed", "0.1"),
+    "tower-bloxx": ("Tower Bloxx", "0.1"),
     "worms-2007": ("Worms 2007", "0.1"),
-}
-SOUND_GAMES = {
-    "block-breaker-deluxe-2",
-    "bounce",
-    "diamond-rush",
-    "plants-vs-zombies",
-    "sonic-unleashed",
-    "worms-2007",
 }
 
 
@@ -72,7 +70,7 @@ def build(game, profile, release, java_heap_kib=None):
     output = folder / "build" / ("phoneme-timing" if profile else "phoneme")
     assets = output / "assets"
     assets.mkdir(parents=True, exist_ok=True)
-    sound = game in SOUND_GAMES
+    sound = game != "gravity-defied"
     configure(output / "settings.txt", f"sound={int(sound)}\nprofile={int(profile)}\n")
     core = PORT / "build/core"
     for filename in ("appdb", "lib", "COPYING.phoneME"):
@@ -123,11 +121,17 @@ def build(game, profile, release, java_heap_kib=None):
             archive.read("META-INF/MANIFEST.MF").decode("latin1").replace("\r\n ", "")
         )
     fields = dict(line.split(":", 1) for line in manifest.splitlines() if ":" in line)
+    icon = fields.get("MIDlet-Icon") or fields["MIDlet-1"].split(",")[1]
+    external.extend(graphics_pack.build(jar, assets, output, icon.strip().lstrip("/")))
     midlet = fields["MIDlet-1"].split(",")[-1].strip()
     if not midlet or len(midlet.encode()) >= 128:
         raise ValueError(f"Invalid MIDlet-1 in {jar}")
     configure(assets / "midlet.txt", midlet)
-    heap = "8" if game in ("sonic-unleashed", "plants-vs-zombies") else "3"
+    heap = (
+        "8"
+        if game in ("sonic-unleashed", "plants-vs-zombies", "god-of-war-betrayal")
+        else "3"
+    )
     if java_heap_kib is not None:
         if not 1024 <= java_heap_kib <= 256 * 1024:
             raise ValueError("Java heap size must be between 1024 and 262144 KiB")

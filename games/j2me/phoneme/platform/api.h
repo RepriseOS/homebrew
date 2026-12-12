@@ -1,6 +1,6 @@
 #include "eapp.h"
 struct phone_host {
-    void (*present)(const unsigned short *,int,int);
+    void (*present)(const unsigned short *, int, int, int, int, int, int);
     void (*idle)(long long);
     int (*key)(int *,int *);
 };

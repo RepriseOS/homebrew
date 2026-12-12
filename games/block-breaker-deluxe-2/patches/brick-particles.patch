@@ -1,0 +1,22 @@
+Hide stationary black brick-hit particles on RGB565. Keep their lifetime and random draws.
+
+--- a/i.j
++++ b/i.j
+@@ -18854,6 +18854,17 @@
+ L79:    bipush 65
+ L81:    invokespecial [573]
+ L84:    astore 4
++        iload_3
++        iflt L86
++        iload_2
++        ldc_w 0x00f8fcf8
++        iand
++        ifne L86
++        aload 4
++        getfield Field e a [I
++        iconst_4
++        iconst_0
++        iastore
+ L86:    getstatic [435]
+ L89:    getstatic [185]
+ L92:    aload 4

@@ -27,22 +27,33 @@ static void copy_screen(uint16_t *dest, const uint16_t *src)
     memcpy(dest, src, sizeof screen);
 }
 
-void phone_display_present(const uint16_t *pixels, int width, int height)
+void phone_display_present(const uint16_t *pixels, int width, int height,
+                           int x1, int y1, int x2, int y2)
 {
     if (!pixels || width <= 0 || height <= 0 ||
         width > EAPP_SCREEN_WIDTH || height > EAPP_SCREEN_HEIGHT)
         return;
 
+    int resized = source_width != width || source_height != height;
+    if (resized || x1 < 0 || y1 < 0 || x2 > width || y2 > height || x1 >= x2 || y1 >= y2) {
+        x1 = y1 = 0;
+        x2 = width;
+        y2 = height;
+    }
+    source_width = width;
+    source_height = height;
+
     if (width == EAPP_SCREEN_WIDTH && height == EAPP_SCREEN_HEIGHT) {
-        source_width = width;
-        source_height = height;
-        copy_screen(screen[0], pixels);
+        if (x2 - x1 == width && y2 - y1 == height) {
+            copy_screen(screen[0], pixels);
+        } else {
+            for (int y = y1; y < y2; ++y)
+                memcpy(&screen[y][x1], pixels + y * width + x1, (x2 - x1) * sizeof(*pixels));
+        }
         return;
     }
 
-    if (source_width != width || source_height != height) {
-        source_width = width;
-        source_height = height;
+    if (resized) {
         draw_width = EAPP_SCREEN_WIDTH;
         draw_height = draw_width * height / width;
         if (draw_height > EAPP_SCREEN_HEIGHT) {
@@ -55,10 +66,19 @@ void phone_display_present(const uint16_t *pixels, int width, int height)
     }
     int left = (EAPP_SCREEN_WIDTH - draw_width) / 2;
     int top = (EAPP_SCREEN_HEIGHT - draw_height) / 2;
-    for (int y = 0; y < draw_height; ++y) {
+    int first = (x1 * draw_width + width - 1) / width;
+    int last = (x2 * draw_width + width - 1) / width;
+    int begin = (y1 * draw_height + height - 1) / height;
+    int end = (y2 * draw_height + height - 1) / height;
+    for (int y = begin; y < end; ++y) {
+        uint16_t *out = screen[top + y] + left;
+        if (y > begin && row_offset[y] == row_offset[y - 1]) {
+            memcpy(out + first, screen[top + y - 1] + left + first, (last - first) * sizeof(*out));
+            continue;
+        }
         const uint16_t *row = pixels + row_offset[y];
-        for (int x = 0; x < draw_width; ++x)
-            screen[top + y][left + x] = row[column[x]];
+        for (int x = first; x < last; ++x)
+            out[x] = row[column[x]];
     }
 }
 

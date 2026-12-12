@@ -7,7 +7,16 @@
 extern void *ipod_alloc(size_t size);
 extern void ipod_free(void *block);
 static unsigned char *contents;
+static struct eapp_file *graphics;
 static const unsigned count = sizeof resources / sizeof resources[0];
+
+static uint32_t checksum(const unsigned char *data, unsigned size)
+{
+    uint32_t hash = 2166136261u;
+    for (unsigned i = 0; i < size; ++i)
+        hash = (hash ^ data[i]) * 16777619u;
+    return hash;
+}
 
 bool phone_resources_load(void)
 {
@@ -15,14 +24,10 @@ bool phone_resources_load(void)
     unsigned char *data = ipod_alloc(RESOURCE_BYTES);
     if (!data) return false;
 
-    if (eapp_file_read_all("resources.pak", data, RESOURCE_BYTES) == RESOURCE_BYTES) {
-        uint32_t hash = 2166136261u;
-        for (size_t i = 0; i < RESOURCE_BYTES; ++i)
-            hash = (hash ^ data[i]) * 16777619u;
-        if (hash == RESOURCE_CHECKSUM) {
-            contents = data;
-            return true;
-        }
+    if (eapp_file_read_all("resources.pak", data, RESOURCE_BYTES) == RESOURCE_BYTES &&
+        checksum(data, RESOURCE_BYTES) == RESOURCE_CHECKSUM) {
+        contents = data;
+        return true;
     }
     ipod_free(data);
     return false;
@@ -30,6 +35,8 @@ bool phone_resources_load(void)
 
 void phone_resources_free(void)
 {
+    if (graphics) eapp_file_close(graphics);
+    graphics = NULL;
     ipod_free(contents);
     contents = NULL;
 }
@@ -63,4 +70,38 @@ const char *phone_resource_next(const char *folder, unsigned *index)
         if (!strchr(name, '/')) return name;
     }
     return NULL;
+}
+
+struct cached_png {
+    const char *path;
+    unsigned offset, size, hash;
+};
+static const struct cached_png images[] = {
+#include "graphics_index.h"
+    {NULL, 0, 0, 0}
+};
+
+int ipod_load_cached_png(const unsigned short *name, int length, unsigned char **raw)
+{
+    if (length <= 0 || name[0] != '/') return -1;
+    for (const struct cached_png *entry = images; entry->path; ++entry) {
+        int i = 0;
+        while (i < length && entry->path[i] && entry->path[i] == name[i]) ++i;
+        if (i != length || entry->path[i]) continue;
+
+        if (!graphics) graphics = eapp_file_open("graphics.pak");
+        if (!graphics) return -1;
+
+        unsigned char *data = ipod_alloc(entry->size);
+        if (!data) return -1;
+        if ((eapp_file_position(graphics) == entry->offset || !eapp_file_seek(graphics, entry->offset)) &&
+            eapp_file_read(graphics, data, entry->size) == (int)entry->size &&
+            checksum(data, entry->size) == entry->hash) {
+            *raw = data;
+            return entry->size;
+        }
+        ipod_free(data);
+        return -1;
+    }
+    return -1;
 }

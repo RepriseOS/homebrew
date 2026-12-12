@@ -6,7 +6,12 @@ class be {
 }
 class cg { static int a, c; }
 class bb { static boolean a; }
-class aa { static int c; }
+class aa {
+    static int c;
+    static int[] b;
+    static native void a(int screen, int choice, int step, boolean wrap);
+}
+class l { static native int b(int screen); }
 class o { static int a; static native int[] a(); }
 class ck {
     static native int b();

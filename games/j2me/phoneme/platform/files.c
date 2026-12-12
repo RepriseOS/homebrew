@@ -62,9 +62,10 @@ static uint32_t page_checksum(const unsigned char *data, unsigned size)
 
 static int load_page(unsigned page, unsigned slot, unsigned size)
 {
+    unsigned offset = page * PAGE_BYTES;
     page_tags[slot] = 0;
     for (unsigned attempt = 0; attempt < 2; ++attempt) {
-        if (open_archive() || eapp_file_seek(archive, page * PAGE_BYTES)) {
+        if (open_archive() || (eapp_file_position(archive) != offset && eapp_file_seek(archive, offset))) {
             ipod_close_archive();
             continue;
         }

@@ -11,7 +11,7 @@ NEWLIB := $(GAMES)/doom/build/newlib/arm-elf-eabi/newlib
 FILES := game.jar midlet.txt heap.txt COPYING.phoneME COPYING.NEWLIB COPYING.EAPP-SDK resources.pak $(EXTERNAL_RESOURCES)
 SOURCES := host.c phoneme_display.c switch.c module.c controls.c bindings.c
 MODULES := midp
-midp_SOURCES := imports.c game.c system.c files.c resources.c $(if $(filter 1,$(SOUND)),music.c) newlib_glue.c pcsl_network.c pcsl_socket.c pcsl_serversocket.c pcsl_datagram.c
+midp_SOURCES := imports.c game.c system.c renderer.c files.c resources.c $(if $(filter 1,$(SOUND)),music.c) newlib_glue.c pcsl_network.c pcsl_socket.c pcsl_serversocket.c pcsl_datagram.c
 vpath %.c $(PORT)/platform $(CORE)/network $(PORT) $(SDK)/runtime
 EXTRA_CFLAGS := -I$(PORT) -I$(PORT)/platform -I$(SDK)/runtime -I$(CORE)/inc \
     -I$(NEWLIB)/targ-include -I$(GAMES)/doom/vendor/newlib/newlib/libc/include -D_DEFAULT_SOURCE -Wno-unused-parameter
@@ -39,7 +39,7 @@ $(OUT)/archive_index.h: game.jar $(PORT)/archive_index.py
 	python3 $(PORT)/archive_index.py $< $@
 
 $(OUT)/modules/midp/files.c.o: $(OUT)/archive_index.h
-$(OUT)/modules/midp/resources.c.o: $(OUT)/resource_index.h
+$(OUT)/modules/midp/resources.c.o: $(OUT)/resource_index.h $(OUT)/graphics_index.h
 $(OUT)/modules/midp/resources.c.o $(OUT)/modules/midp/files.c.o: EAPP_CFLAGS += -I$(OUT)
 
 $(OUT)/app/module.c.o: EAPP_CFLAGS += -Deapp_alloc=ipod_module_alloc -Deapp_free=ipod_module_free -Deapp_logf=ipod_loader_log

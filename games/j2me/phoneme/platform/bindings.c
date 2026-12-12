@@ -11,6 +11,8 @@ static void send_wheel_steps(int steps)
 }
 
 static const struct phone_controls sonic = {
+    .frame_period_ms = 62,
+    .menu_center_key = -6,
     .wheel_up_key = -221, .wheel_down_key = -222, .wheel_steps = send_wheel_steps,
     .key = {
         [EAPP_BUTTON_MENU] = -2,
@@ -18,6 +20,17 @@ static const struct phone_controls sonic = {
         [EAPP_BUTTON_NEXT] = -4,
         [EAPP_BUTTON_PREVIOUS] = -3,
         [EAPP_BUTTON_PLAY] = -5,
+    },
+};
+
+static const struct phone_controls directional = {
+    .menu_center_key = -6,
+    .key = {
+        [EAPP_BUTTON_MENU] = -1,
+        [EAPP_BUTTON_PLAY] = -2,
+        [EAPP_BUTTON_PREVIOUS] = -3,
+        [EAPP_BUTTON_NEXT] = -4,
+        [EAPP_BUTTON_CENTER] = -5,
     },
 };
 
@@ -95,5 +108,8 @@ bool load_bindings(void)
     else if (same(midlet, "Game")) controls = &plants;
     else if (same(midlet, "GloftBLB2")) controls = &block;
     else if (same(midlet, "Micro")) controls = &gravity;
+    else if (same(midlet, "House") || same(midlet, "DCTriangle") ||
+             same(midlet, "DCTuxedo") || same(midlet, "GOWMIDlet") ||
+             same(midlet, "GloftGANG")) controls = &directional;
     return controls == &sonic || controls == &plants;
 }

@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import heapq
 import math
 import statistics
 import struct
@@ -81,11 +82,18 @@ def write_frame_summary(writer, data, seconds):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace", type=Path)
-    parser.add_argument(
+    report = parser.add_mutually_exclusive_group()
+    report.add_argument(
         "--last-seconds",
         type=float,
         metavar="N",
         help="summarize the last N seconds of completed draws",
+    )
+    report.add_argument(
+        "--slowest-vm",
+        type=int,
+        metavar="N",
+        help="show the N callbacks with the longest VM duration, longest first",
     )
     args = parser.parse_args()
     writer = csv.writer(sys.stdout)
@@ -103,5 +111,10 @@ if __name__ == "__main__":
         columns.extend(["compile_ms", "gc_ms", "file_ms", "audio_player_started"])
     if data[:4] == b"PMT5":
         columns.append("timer_wait_us")
+    samples = read_samples(data)
+    if args.slowest_vm is not None:
+        if args.slowest_vm < 1:
+            parser.error("--slowest-vm must be positive")
+        samples = heapq.nlargest(args.slowest_vm, samples, key=lambda row: row[4])
     writer.writerow(columns)
-    writer.writerows(read_samples(data))
+    writer.writerows(samples)

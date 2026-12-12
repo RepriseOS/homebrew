@@ -9,10 +9,17 @@ final class LawnWheel {
         return key >= -1054 && key <= -946;
     }
 
+    private static boolean horizontalPrompt() {
+        return !bb.a && aa.c >= 0 && l.b(aa.c) == 1;
+    }
+
     static boolean press(int key) {
         if (isTurn(key)) {
-            if (onLawn()) {
-                int steps = key + 1000;
+            int steps = key + 1000;
+            if (horizontalPrompt()) {
+                // Both choices share a row. Match a Previous/Next press at the ends.
+                aa.a(aa.c, aa.b[aa.c], steps, false);
+            } else if (onLawn()) {
                 int direction = steps < 0 ? 16384 : 32768;
                 int[] directions = o.a();
                 for (int i = Math.abs(steps); i > 0 && onLawn(); --i)
@@ -20,7 +27,8 @@ final class LawnWheel {
             }
             return true;
         }
-        if ((key != -1 && key != -2) || !onLawn()) return false;
+        if (key != -1 && key != -2) return false;
+        if (!onLawn() && !horizontalPrompt()) return false;
         captured |= key == -1 ? 1 : 2;
         return true;
     }

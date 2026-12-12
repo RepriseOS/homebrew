@@ -90,12 +90,4 @@ final class RepriseSonic {
             return 0;
         }
     }
-
-    static long nextFrame(long previous, int period) {
-        long now = System.currentTimeMillis();
-        long elapsed = now - previous;
-        if (elapsed < 0 || elapsed >= 4L * period) return now;
-        if (elapsed >= 2L * period) return now - period;
-        return Math.min(now, previous + period);
-    }
 }

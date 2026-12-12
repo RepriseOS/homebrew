@@ -1,7 +1,10 @@
+PORTS := block-breaker-deluxe-2 bounce crazy-penguin-catapult diamond-rush gangstar-crime-city \
+         god-of-war-betrayal gravity-defied plants-vs-zombies pyramid-bloxx sonic-unleashed tower-bloxx worms-2007
+
 .PHONY: all ports
 all: ports
 ports:
-	@set -e; for port in block-breaker-deluxe-2 bounce diamond-rush gravity-defied plants-vs-zombies sonic-unleashed worms-2007; do $(MAKE) -C ../$$port; done
+	@set -e; for port in $(PORTS); do $(MAKE) -C ../$$port; done
 
 vendor/krakatau.tar.gz:
 	@mkdir -p vendor

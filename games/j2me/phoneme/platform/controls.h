@@ -11,6 +11,7 @@ struct phone_controls {
     int menu_center_key;
     int wheel_up_key, wheel_down_key;
     unsigned fixed_wheel_threshold;
+    unsigned frame_period_ms;
     void (*wheel_steps)(int steps);
 };
 extern const struct phone_controls *controls;

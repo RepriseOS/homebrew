@@ -5,6 +5,13 @@ import tempfile
 from pathlib import Path
 
 
+def fnv1a32(data):
+    checksum = 2166136261
+    for byte in data:
+        checksum = ((checksum ^ byte) * 16777619) & 0xFFFFFFFF
+    return checksum
+
+
 def write_if_changed(path, data):
     if path.exists() and path.read_bytes() == data:
         return
@@ -47,12 +54,9 @@ def build(core, assets, output, sound):
                 size = len(data)
             entries.append(f"    {{{json.dumps(path)}, {offset}, {size}}},")
 
-    checksum = 2166136261
-    for byte in contents:
-        checksum = ((checksum ^ byte) * 16777619) & 0xFFFFFFFF
     index = [
         f"#define RESOURCE_BYTES {len(contents)}",
-        f"#define RESOURCE_CHECKSUM 0x{checksum:08x}u",
+        f"#define RESOURCE_CHECKSUM 0x{fnv1a32(contents):08x}u",
         "static const struct phone_resource resources[] = {",
         *entries,
         "};",

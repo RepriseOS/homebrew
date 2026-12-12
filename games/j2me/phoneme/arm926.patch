@@ -853,7 +853,17 @@ index 078e67f..34f8a21 100644
      /**
 --- a/runtime/midp/src/lowlevelui/graphics/putpixel/native/gxj_imagedatafactory_kni.c
 +++ b/runtime/midp/src/lowlevelui/graphics/putpixel/native/gxj_imagedatafactory_kni.c
-@@ -901,3 +901,5 @@
+@@ -359,6 +359,8 @@
+ KNIEXPORT KNI_RETURNTYPE_BOOLEAN
+ KNIDECL(javax_microedition_lcdui_ImageDataFactory_loadCachedImage0) {
+-#if ENABLE_IMAGE_CACHE
++#if defined(PHONEME_EAPP)
++#include "cached_png.inc"
++#elif ENABLE_IMAGE_CACHE
+     int len;
+     SuiteIdType suiteId;
+     jboolean status = KNI_FALSE;
+@@ -901,3 +903,5 @@
      KNI_EndHandles();
      KNI_ReturnVoid();
  }
@@ -942,7 +952,27 @@ diff --git a/runtime/cldc/src/vm/share/compiler/Compiler.cpp b/runtime/cldc/src/
    UsingFastOops fast_oops;
 --- a/runtime/midp/src/lowlevelui/graphics/putpixel/native/gxj_image.c
 +++ b/runtime/midp/src/lowlevelui/graphics/putpixel/native/gxj_image.c
-@@ -775,6 +775,35 @@
+@@ -756,6 +756,7 @@
+  */
++#include "renderer.h"
+ static inline void
+ blend_pixel(gxj_pixel_type *d, gxj_alpha_type *da, gxj_pixel_type s, unsigned a) {
+     if (a == 0xff) {
+         *d = s;
+         if (da != NULL) {
+@@ -764,17 +765,40 @@
+     } else if (a > 0x3) {
+-        unsigned dp = *d;
+-        unsigned a2 = a >> 2;
+-        unsigned a3 = a >> 3;
+-        unsigned r = ((s >> 11) * a3 + (dp >> 11) * (31 - a3)) >> 5;
+-        unsigned g = (((s >> 5) & 0x3F) * a2 + ((dp >> 5) & 0x3F) * (63 - a2)) >> 6;
+-        unsigned b = ((s & 0x1F) * a3 + (dp & 0x1F) * (31 - a3)) >> 5;
+-        *d = (gxj_pixel_type)((r << 11) | (g << 5) | b);
++        *d = phone_blend(s, *d, a);
+         if (da != NULL) {
+             *da = (gxj_alpha_type)(a + ((*da) * (255 - a) + 127) / 255);
+         }
      }
  }
  
@@ -978,7 +1008,15 @@ diff --git a/runtime/cldc/src/vm/share/compiler/Compiler.cpp b/runtime/cldc/src/
  /*
   * Copy a w x h block to the destination.  The source is walked with
   * colStep / rowStep (in pixels), which covers every MIDP transform without
-@@ -802,6 +831,8 @@
+@@ -793,6 +817,6 @@
+         if (srcA == NULL) {
+             if (colStep == 1) {
+-                memcpy(dst, src, w * sizeof (gxj_pixel_type));
++                phone_copy_pixels(dst, src, w);
+             } else {
+                 const gxj_pixel_type *s = src;
+                 for (x = 0; x < w; x++, s += colStep) {
+@@ -802,6 +826,8 @@
              if (dstA != NULL) {
                  memset(dstA, 0xff, w);
              }
@@ -987,3 +1025,264 @@ diff --git a/runtime/cldc/src/vm/share/compiler/Compiler.cpp b/runtime/cldc/src/
          } else if (colStep == 1) {
              x = 0;
              while (x < w) {
+@@ -1007,6 +1033,12 @@
+         {
+             int srcOff = (y_src + j) * sw + (x_src + i);
+             int dstOff = y_dest * dest->width + x_dest;
++            if (src != &newSrc && dest->alphaData == NULL &&
++                (src->alphaData != NULL || colStep != 1) &&
++                phone_draw_cached(dest->pixelData + dstOff, dest->width,
++                                  src->pixelData, src->alphaData, srcOff,
++                                  colStep, rowStep, outW, outH))
++                return;
+             blit_block(dest->pixelData + dstOff,
+                        dest->alphaData == NULL ? NULL : dest->alphaData + dstOff,
+                        dest->width,
+--- a/runtime/midp/src/lowlevelui/graphics/putpixel/native/gxj_graphics_asm.c
++++ b/runtime/midp/src/lowlevelui/graphics/putpixel/native/gxj_graphics_asm.c
+@@ -34,4 +34,5 @@
+ #include <string.h>
++#include "renderer.h"
+ 
+ #ifdef __cplusplus
+ extern "C" {
+@@ -359,7 +360,9 @@
+        dstSpan<<1 | srcSpan<<1) & 0x2) {
+     for ( ; height > 0; height--) {
+       CHECK_PTR_CLIP(dst, dstRaster); CHECK_PTR_CLIP(dst, dstRaster+(width>>1)-1);
+-      if (((unsigned int)dstRaster | (unsigned int)srcRaster) & 0x2) {
++      if ((((unsigned int)dstRaster ^ (unsigned int)srcRaster) & 2) && !(width & 1)) {
++        phone_copy_pixels(dstRaster, srcRaster, width / 2);
++      } else if (((unsigned int)dstRaster | (unsigned int)srcRaster) & 0x2) {
+         memcpy(dstRaster, srcRaster, width);
+       } else {
+ #ifdef USE_RT_MEMCPY_W
+--- a/runtime/midp/src/media-sdl/reference/native/fkaudio/fka_mld.c
++++ b/runtime/midp/src/media-sdl/reference/native/fkaudio/fka_mld.c
+@@ -293,7 +293,6 @@
+ static int EXPT[256];
+ static int SUSTAINS[16];
+ static int WAVE_ENV[512];
+-static int32_t WAVES[32][1024];
+ static double MAGIC_B;
+ static double MAGIC_F;
+ 
+@@ -309,13 +308,16 @@
+     OpDef ops[4];
+ } Alg;
+ 
+-static Alg g_inst4[MA3_INST4_COUNT];
+-static Alg g_drum4[MA3_DRUM4_COUNT];
+-static Alg g_wdrums[61];
++static struct mld_tables {
++    int32_t waves[32][1024];
++    Alg inst4[MA3_INST4_COUNT];
++    Alg drum4[MA3_DRUM4_COUNT];
++    Alg wdrums[61];
++} *tables;
+ static int g_wdrum_set[61];
+ static int32_t *g_waverom[8];
+ static int g_waverom_len[8];
+-static int g_tables_ready;
++static unsigned table_users;
+ 
+ static int32_t *decode_aica(const uint8_t *a, int off, int len, int *out_len)
+ {
+@@ -499,11 +501,22 @@
+     return 0;
+ }
+ 
+-static void tables_init(void)
++static void tables_release(void);
++
++static int tables_acquire(void)
+ {
+     int x;
+-    int32_t *saw = WAVES[24], *sin_ = WAVES[0], *tri = WAVES[16], *trp = WAVES[8];
+-    if (g_tables_ready) return;
++    int32_t *saw, *sin_, *tri, *trp;
++    if (table_users) {
++        ++table_users;
++        return 0;
++    }
++    tables = calloc(1, sizeof(*tables));
++    if (tables == NULL) return -1;
++    saw = tables->waves[24];
++    sin_ = tables->waves[0];
++    tri = tables->waves[16];
++    trp = tables->waves[8];
+     MAGIC_B = 12 / fd_log(2);
+     MAGIC_F = 684 / 33868800.0;
+ #ifndef FKA_MLD_GENTABLES
+@@ -540,35 +553,35 @@
+         saw[1023 - x] = y | WAVE_MINUS;
+     }
+     for (x = 0; x < 1024; x++) {
+-        WAVES[1][x] = x < 512 ? sin_[x] : WZERO;
+-        WAVES[2][x] = sin_[x & 511];
+-        WAVES[3][x] = (x & 511) < 256 ? sin_[x & 255] : WZERO;
+-        WAVES[4][x] = x < 512 ? sin_[x << 1] : WZERO;
+-        WAVES[5][x] = x < 512 ? sin_[x << 1 & 511] : WZERO;
+-        WAVES[6][x] = x < 512 ? WFULL : WAVE_MINUS;
+-        WAVES[7][x] = x < 512 ? (EXPT[255 ^ x >> 1] - 1024) << 1 :
+-            (WAVES[7][1023 - x] | WAVE_MINUS);
+-        WAVES[9][x] = x < 512 ? trp[x] : WZERO;
+-        WAVES[10][x] = trp[x & 511];
+-        WAVES[11][x] = (x & 511) < 256 ? trp[x & 255] : WZERO;
+-        WAVES[12][x] = x < 512 ? trp[x << 1] : WZERO;
+-        WAVES[13][x] = x < 512 ? trp[x << 1 & 511] : WZERO;
+-        WAVES[14][x] = x < 512 ? WFULL : WZERO;
+-        WAVES[15][x] = WZERO;
+-        WAVES[17][x] = x < 512 ? tri[x] : WZERO;
+-        WAVES[18][x] = tri[x & 511];
+-        WAVES[19][x] = (x & 511) < 256 ? tri[x & 255] : WZERO;
+-        WAVES[20][x] = x < 512 ? tri[x << 1] : WZERO;
+-        WAVES[21][x] = x < 512 ? tri[x << 1 & 511] : WZERO;
+-        WAVES[22][x] = (x & 511) < 256 ? WFULL : WZERO;
+-        WAVES[23][x] = WZERO;
+-        WAVES[25][x] = x < 512 ? saw[x] : WZERO;
+-        WAVES[26][x] = saw[x & 511];
+-        WAVES[27][x] = x < 128 ? saw[x] : x >= 512 && x < 768 ? saw[x - 512 << 1] : WZERO;
+-        WAVES[28][x] = x < 512 ? saw[x << 1] : WZERO;
+-        WAVES[29][x] = x < 512 ? saw[x << 1 & 511] : WZERO;
+-        WAVES[30][x] = x < 256 ? WFULL : WZERO;
+-        WAVES[31][x] = WZERO;
++        tables->waves[1][x] = x < 512 ? sin_[x] : WZERO;
++        tables->waves[2][x] = sin_[x & 511];
++        tables->waves[3][x] = (x & 511) < 256 ? sin_[x & 255] : WZERO;
++        tables->waves[4][x] = x < 512 ? sin_[x << 1] : WZERO;
++        tables->waves[5][x] = x < 512 ? sin_[x << 1 & 511] : WZERO;
++        tables->waves[6][x] = x < 512 ? WFULL : WAVE_MINUS;
++        tables->waves[7][x] = x < 512 ? (EXPT[255 ^ x >> 1] - 1024) << 1 :
++            (tables->waves[7][1023 - x] | WAVE_MINUS);
++        tables->waves[9][x] = x < 512 ? trp[x] : WZERO;
++        tables->waves[10][x] = trp[x & 511];
++        tables->waves[11][x] = (x & 511) < 256 ? trp[x & 255] : WZERO;
++        tables->waves[12][x] = x < 512 ? trp[x << 1] : WZERO;
++        tables->waves[13][x] = x < 512 ? trp[x << 1 & 511] : WZERO;
++        tables->waves[14][x] = x < 512 ? WFULL : WZERO;
++        tables->waves[15][x] = WZERO;
++        tables->waves[17][x] = x < 512 ? tri[x] : WZERO;
++        tables->waves[18][x] = tri[x & 511];
++        tables->waves[19][x] = (x & 511) < 256 ? tri[x & 255] : WZERO;
++        tables->waves[20][x] = x < 512 ? tri[x << 1] : WZERO;
++        tables->waves[21][x] = x < 512 ? tri[x << 1 & 511] : WZERO;
++        tables->waves[22][x] = (x & 511) < 256 ? WFULL : WZERO;
++        tables->waves[23][x] = WZERO;
++        tables->waves[25][x] = x < 512 ? saw[x] : WZERO;
++        tables->waves[26][x] = saw[x & 511];
++        tables->waves[27][x] = x < 128 ? saw[x] : x >= 512 && x < 768 ? saw[x - 512 << 1] : WZERO;
++        tables->waves[28][x] = x < 512 ? saw[x << 1] : WZERO;
++        tables->waves[29][x] = x < 512 ? saw[x << 1 & 511] : WZERO;
++        tables->waves[30][x] = x < 256 ? WFULL : WZERO;
++        tables->waves[31][x] = WZERO;
+     }
+     for (x = 0; x < 26; x++)
+         AM_LFO_A[x] = AM_LFO_A[51 - x] = x;
+@@ -587,22 +600,41 @@
+ #endif
+ 
+     for (x = 0; x < MA3_INST4_COUNT; x++)
+-        alg_from_rom(&g_inst4[x], ma3_inst4_data + ma3_inst4_off[x], 0);
++        alg_from_rom(&tables->inst4[x], ma3_inst4_data + ma3_inst4_off[x], 0);
+     for (x = 0; x < MA3_DRUM4_COUNT; x++)
+-        alg_from_rom(&g_drum4[x], ma3_drum4_data + ma3_drum4_off[x], 1);
++        alg_from_rom(&tables->drum4[x], ma3_drum4_data + ma3_drum4_off[x], 1);
+     for (x = 0; x < MA3_WDRUM_COUNT; x++) {
+         Alg a;
+         alg_from_wave(&a, ma3_wdrum_data + ma3_wdrum_off[x], 0);
+         if (a.drumKey - 24 >= 0 && a.drumKey - 24 < 61) {
+-            g_wdrums[a.drumKey - 24] = a;
++            tables->wdrums[a.drumKey - 24] = a;
+             g_wdrum_set[a.drumKey - 24] = 1;
+         }
+     }
+-    for (x = 0; x < MA3_WROM_COUNT; x++)
++    table_users = 1;
++    for (x = 0; x < MA3_WROM_COUNT; x++) {
+         g_waverom[x] = decode_aica(ma3_wrom_data, (int) ma3_wrom_off[x],
+                                    (int) (ma3_wrom_off[x + 1] - ma3_wrom_off[x]),
+                                    &g_waverom_len[x]);
+-    g_tables_ready = 1;
++        if (g_waverom[x] == NULL) {
++            tables_release();
++            return -1;
++        }
++    }
++    return 0;
++}
++
++static void tables_release(void)
++{
++    int i;
++    if (--table_users) return;
++    for (i = 0; i < MA3_WROM_COUNT; i++) {
++        free(g_waverom[i]);
++        g_waverom[i] = NULL;
++        g_waverom_len[i] = 0;
++    }
++    free(tables);
++    tables = NULL;
+ }
+ 
+ /* ------------------------------------------------------------------ */
+@@ -760,7 +792,7 @@
+         if (feedback && op->d.fb != 0)
+             mod += op->fb0 + op->fb1 >> (9 - op->d.fb);
+         op->fb1 = op->fb0;
+-        xv = (int32_t) ((uint32_t) WAVES[op->d.ws][((op->oscPhase >> 9) + mod) & 1023]
++        xv = (int32_t) ((uint32_t) tables->waves[op->d.ws][((op->oscPhase >> 9) + mod) & 1023]
+                         + (uint32_t) (op->envOut << 3));
+         op->fb0 = (EXPT[xv & 0xFF] << 1 >> (xv >> 8 & 31)) ^ (xv >> 31);
+     } else {
+@@ -1044,7 +1076,7 @@
+     /* banks 0/1 share the first preset page, odd upper banks the second; the
+      * program number selects the voice in either case (collapsing banks 0/1
+      * to preset 0 made every melody part sound like the same instrument) */
+-    if (ret == NULL) ret = &g_inst4[(bank < 2 ? 0 : (bank & 1) << 6) | (program & 0x3F)];
++    if (ret == NULL) ret = &tables->inst4[(bank < 2 ? 0 : (bank & 1) << 6) | (program & 0x3F)];
+     return ret;
+ }
+ 
+@@ -1052,7 +1084,7 @@
+ {
+     if (key < 0) key += 35;
+     if (key < 0 || key >= MA3_DRUM4_COUNT) return NULL;
+-    return &g_drum4[key];
++    return &tables->drum4[key];
+ }
+ 
+ static const Alg *get_drum_wave(Sampler *s, int key)
+@@ -1063,7 +1095,7 @@
+         key += 24;
+         if (key >= 0 && key < 128 && s->wavDrumSet[key]) ret = &s->wavDrums[key];
+     } else if (key < 61 && g_wdrum_set[key]) {
+-        ret = &g_wdrums[key];
++        ret = &tables->wdrums[key];
+     }
+     if (ret != NULL && !ret->rm && (s->wavRam == NULL || ret->ep >= s->wavRamLen))
+         ret = NULL;
+@@ -2113,10 +2145,14 @@
+ FkaMld *fka_mld_open(const uint8_t *data, int len, float sample_rate)
+ {
+     FkaMld *p;
+-    tables_init();
+     p = (FkaMld *) calloc(1, sizeof(FkaMld));
+     if (p == NULL) return NULL;
++    if (tables_acquire() != 0) {
++        free(p);
++        return NULL;
++    }
+     if (mld_parse(&p->mld, data, len) != 0) {
++        tables_release();
+         free(p);
+         return NULL;
+     }
+@@ -2137,6 +2173,7 @@
+     }
+     sampler_free(&p->s);
+     mld_free(&p->mld);
++    tables_release();
+     free(p);
+ }
+ 

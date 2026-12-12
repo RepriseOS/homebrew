@@ -9,9 +9,9 @@ Plant a defense in each lane and collect sun to keep the zombies off your lawn.
 | Input | Action |
 | --- | --- |
 | Previous / Next | Change lawn rows |
-| Wheel | Move one tile or choose a seed |
+| Wheel | Move one tile, choose a seed, or highlight Yes/No |
 | Center | Choose a seed or plant it |
-| Play/Pause | Collect visible sun |
+| Play/Pause | Collect visible sun or the level reward |
 | Menu | Cancel your selection or pause |
 | Toggle Hold, then unlock | Open the phone keypad, soft keys, and Exit to iPod |
 

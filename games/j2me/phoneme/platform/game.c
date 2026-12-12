@@ -15,9 +15,10 @@ int ipod_image_block_min_bytes(void) { return image_block_min_bytes; }
 static int screen_size[2] = {320, 240};
 int ipod_screen_dimension(int axis) { return screen_size[axis]; }
 
-void ipod_present(const unsigned short *pixels, int width, int height)
+void ipod_present(const unsigned short *pixels, int width, int height,
+                  int x1, int y1, int x2, int y2)
 {
-    host->present(pixels, width, height);
+    host->present(pixels, width, height, x1, y1, x2, y2);
 }
 void ipod_idle(long long ms) { host->idle(ms); }
 int ipod_next_key(int *key, int *action) { return host->key(key, action); }
@@ -34,7 +35,12 @@ static void run(void)
 
     if (midlet[0] == 'c' && !strcmp(midlet, "com.nokia.mid.appl.boun.Bounce"))
         screen_size[0] = screen_size[1] = 128;
-    if (!strcmp(midlet, "GloftSOUN") || !strcmp(midlet, "Game")) image_block_min_bytes = 128;
+    else if (!strcmp(midlet, "House")) {
+        screen_size[0] = 208;
+        screen_size[1] = 160;
+    }
+    if (!strcmp(midlet, "GloftSOUN") || !strcmp(midlet, "Game") || !strcmp(midlet, "GOWMIDlet"))
+        image_block_min_bytes = 128;
     else image_block_min_bytes = 0;
     char *args[] = {"runMidlet", "-classpathext", "game.jar", "internal", midlet};
     platform_init();

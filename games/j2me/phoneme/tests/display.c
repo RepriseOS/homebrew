@@ -10,13 +10,13 @@ int main(void)
 {
     struct eapp_framebuffer fb = {.width = WIDTH, .height = HEIGHT, .stride_pixels = STRIDE};
     memset(java, 0x11, sizeof java);
-    phone_display_present(java[0], WIDTH, HEIGHT);
+    phone_display_present(java[0], WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT);
     for (unsigned callback = 0; callback < 10; ++callback) {
         uint16_t (*draw)[STRIDE] = surface[callback % 2];
         memset(draw, 0xcc, sizeof surface[0]);
         if (callback == 3) {
             memset(java, 0x22, sizeof java);
-            phone_display_present(java[0], WIDTH, HEIGHT);
+            phone_display_present(java[0], WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT);
             memset(java, 0x33, sizeof java);  /* next Java paint is incomplete */
         }
         fb.pixels = draw[0];
@@ -32,15 +32,39 @@ int main(void)
     phone_display_draw(&fb);
     for (int i = 0; i < WIDTH * HEIGHT; ++i) assert(fb.pixels[i] == 0x2222);
 
+    phone_display_present(java[0], WIDTH, HEIGHT, 5, 6, 13, 9);
+    phone_display_draw(&fb);
+    for (int y = 0; y < HEIGHT; ++y) {
+        for (int x = 0; x < WIDTH; ++x) {
+            int changed = x >= 5 && x < 13 && y >= 6 && y < 9;
+            assert(fb.pixels[y * WIDTH + x] == (changed ? 0x3333 : 0x2222));
+        }
+    }
+
     uint16_t square[128 * 128];
     for (unsigned i = 0; i < sizeof square / sizeof *square; ++i) square[i] = i + 1;
-    phone_display_present(square, 128, 128);
+    phone_display_present(square, 128, 128, 0, 0, 128, 128);
     phone_display_draw(&fb);
     for (int y = 0; y < HEIGHT; ++y) {
         for (int x = 0; x < WIDTH; ++x) {
             int sx = x - (WIDTH - HEIGHT) / 2;
             uint16_t expected = sx < 0 || sx >= HEIGHT ? 0 :
                 square[(y * 128 / HEIGHT) * 128 + sx * 128 / HEIGHT];
+            assert(fb.pixels[y * WIDTH + x] == expected);
+        }
+    }
+    uint16_t tower[208 * 160];
+    memset(tower, 0x45, sizeof tower);
+    phone_display_present(tower, 208, 160, 0, 0, 208, 160);
+    memset(tower, 0x67, sizeof tower);
+    phone_display_present(tower, 208, 160, 19, 7, 87, 160);
+    phone_display_draw(&fb);
+    for (int y = 0; y < HEIGHT; ++y) {
+        for (int x = 0; x < WIDTH; ++x) {
+            int sx = (x - 4) * 2 / 3;
+            uint16_t expected = 0;
+            if (x >= 4 && x < 316)
+                expected = sx >= 19 && sx < 87 && y * 2 / 3 >= 7 ? 0x6767 : 0x4545;
             assert(fb.pixels[y * WIDTH + x] == expected);
         }
     }

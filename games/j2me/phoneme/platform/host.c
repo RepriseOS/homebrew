@@ -4,6 +4,7 @@
 #include "timing.h"
 #endif
 #include "controls.h"
+#include "pacing.h"
 #include "osos-2.0.5.h"
 #include <stdarg.h>
 #include "eapp_draw.h"
@@ -135,18 +136,15 @@ static int next_key(int *key,int *action)
 }
 static void idle(long long ms)
 {
-    uint32_t now=eapp_ticks_ms();
-    /* The VM rechecks its timers on return. A one-millisecond wait should
-       not consume an entire host frame. Bound polling when the game is idle. */
-    if (ms>0 && ms<=2 && now-resumed_at<16) return;
-    /* Return to the OS for long waits. A short timer before the first paint
-       can finish within this callback instead of missing a full host refresh. */
-    if (pace_presents && frames && ms > 0 && ms <= 24 &&
-        now - resumed_at + (unsigned)ms <= 28) {
+    uint32_t now = eapp_ticks_ms();
+    int wait = phone_timer_wait(ms, now - resumed_at, pace_presents && frames,
+                                controls->frame_period_ms);
+    if (!wait) return;
+    if (wait > 0) {
 #ifdef PHONE_TIMING
         uint32_t start = phone_time_us();
 #endif
-        eapp_sleep_ms((unsigned)ms);
+        eapp_sleep_ms((unsigned)wait);
 #ifdef PHONE_TIMING
         timer_wait_us += phone_time_us() - start;
 #endif
@@ -155,7 +153,8 @@ static void idle(long long ms)
     deadline=now+(ms<0 ? 16u : ms>1000 ? 1000u : (unsigned)ms);
     ipod_switch(&game_sp,&host_sp);
 }
-static void present(const unsigned short *pixels,int w,int h)
+static void present(const unsigned short *pixels, int w, int h,
+                    int x1, int y1, int x2, int y2)
 {
     /* Let Java start its frame timer in this callback. Yield before a second
        paint so every completed image still reaches a separate host surface. */
@@ -163,7 +162,7 @@ static void present(const unsigned short *pixels,int w,int h)
         deadline = 0;
         ipod_switch(&game_sp, &host_sp);
     }
-    phone_display_present(pixels, w, h);
+    phone_display_present(pixels, w, h, x1, y1, x2, y2);
     ++frames;
     if (pace_presents) {
         deadline = 0;

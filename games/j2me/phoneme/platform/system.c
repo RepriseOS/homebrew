@@ -66,6 +66,7 @@ void platform_init(void)
 }
 void *__dso_handle = &__dso_handle;
 #include "osos-2.0.5.h"
+#include "renderer.h"
 static void *large_blocks[4];
 static void *reserved_heap;
 static size_t reserved_bytes;
@@ -73,10 +74,13 @@ static size_t reserved_bytes;
    remain usable when no block fits. */
 void *ipod_image_block_alloc(unsigned bytes)
 {
-    return GameMemory_Allocate(bytes);
+    void *block = GameMemory_Allocate(bytes);
+    phone_track_image(block);
+    return block;
 }
 void ipod_image_block_free(void *block)
 {
+    phone_forget_image(block);
     if (block) GameMemory_Free(block);
 }
 
@@ -142,6 +146,7 @@ int ipod_configure_heap(const char *setting)
 extern void ipod_close_archive(void);
 void platform_shutdown(void)
 {
+    phone_clear_images();
     ipod_close_archive();
     phone_resources_free();
     ipod_free(reserved_heap);
