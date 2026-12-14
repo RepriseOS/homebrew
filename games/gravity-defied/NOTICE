@@ -1,0 +1,28 @@
+Copyright (C) RepriseOS contributors
+
+GPL-2.0-only. Provided as is, without warranty of any kind.
+
+Source: github.com/RepriseOS/homebrew
+
+Contributors:
+lgreitis (Maintainer)
+
+GPL-2.0-only applies to the phoneME runtime.
+
+Licence for the RepriseOS iPod platform code and game patches without licence terms in their source: TBD.
+
+The iPod platform code and phoneME patches are in https://github.com/RepriseOS/homebrew at gravity-defied/v0.8, in games/j2me/phoneme.
+
+game.jar contains the handset game. Its code, artwork and audio retain their original rights.
+
+The C library is newlib 4.5.0.20241231 (sourceware.org/newlib). COPYING.NEWLIB contains its copyright notices and licence texts.
+
+Based on the Gravity Defied GDTR edition (gdtr.net/handbook/tools/).
+
+phoneME. Source: https://github.com/slrmoon/j2me-funkey-rgnano at d5c6a2f5f46e2e321f270b8a2b2cf29b1abdf7bd. Used for the Java ME runtime (CLDC VM and MIDP). GPL-2.0-only.
+
+Independent JPEG Group JPEG software. Used for the runtime's JPEG support. IJG. This software is based in part on the work of the Independent JPEG Group.
+
+Eric Young's cryptographic software. Used for the runtime's MD5, SHA-1 and MD2 code. Original-SSLeay. This product includes cryptographic software written by Eric Young (eay@cryptsoft.com).
+
+The licence texts are in the LICENSE file.

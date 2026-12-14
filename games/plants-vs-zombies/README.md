@@ -17,4 +17,4 @@ Plant a defense in each lane and collect sun to keep the zombies off your lawn.
 
 ## Credits
 
-Mobile edition by Electronic Arts. EA’s game code, artwork, and audio retain their original rights. The [MIT license](LICENSE) covers the port-specific code and patches. Runs on [phoneME](../j2me/README.md).
+Mobile edition by Electronic Arts. EA’s game code, artwork, and audio retain their original rights. The [MIT license](LICENSE.port) covers the port-specific code and patches. Runs on [phoneME](../j2me/README.md).
