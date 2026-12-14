@@ -1,0 +1,30 @@
+name: Homebrew credits
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    env:
+      LAB: ${{ github.workspace }}/.sdk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: RepriseOS/repriseos
+          ref: d4a672d2c0cf63cd2dbe374c6b85653d95ecb97a
+          path: .sdk
+          persist-credentials: false
+          sparse-checkout: eapp-sdk
+      - name: Check package credits
+        run: |
+          make check check-written-credits SDK="$LAB/eapp-sdk"
+          python3 -m unittest discover -s tests
