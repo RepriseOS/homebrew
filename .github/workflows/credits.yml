@@ -25,4 +25,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: eapp-sdk
       - name: Check package credits
-        run: make check check-written-credits SDK="$LAB/eapp-sdk"
+        run: |
+          make check check-written-credits SDK="$LAB/eapp-sdk"
+          python3 -m unittest discover -s tests
