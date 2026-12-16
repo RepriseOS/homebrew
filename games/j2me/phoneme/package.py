@@ -78,6 +78,8 @@ def build(game, profile, release, java_heap_kib=None):
     link(Path(os.environ["SDK"]) / "LICENSE-MIT", assets / "COPYING.EAPP-SDK")
     link(GAMES / "doom/vendor/newlib/COPYING.NEWLIB", assets / "COPYING.NEWLIB")
     external = resource_pack.build(core, assets, output, sound)
+    link(PORT.parent / "LICENSE-MIT", assets / "COPYING.PORT")
+    external.append("COPYING.PORT")
     prepared = output / "game.jar"
     prepare_game.build(game, jar, prepared, profile=profile)
     jar = prepared
