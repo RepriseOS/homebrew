@@ -1,0 +1,21 @@
+RepriseOS homebrew
+Copyright (C) RepriseOS contributors.
+The contributors are recorded in this repository's git history.
+
+COPYING contains the GPL-3.0-only text for RepriseOS homebrew code under
+that licence. Source headers and accompanying licence files record other
+terms.
+
+Each package directory contains NOTICE and LICENSE generated from its
+credits. The eApp SDK adds its MIT runtime credit and writes NOTICE and
+COPYING in installed packages and release archives. Doom and the Java ME
+games carry newlib's combined notices in COPYING.NEWLIB.
+
+The Java ME games use the phoneME runtime under GPL-2.0-only.
+games/j2me/LICENSE-MIT covers original RepriseOS platform code, Java helpers
+and game patches. Each Java ME package includes that file as COPYING.PORT.
+games/plants-vs-zombies/LICENSE.port preserves the original MIT notice for
+that game's port. Upstream code and patch context retain their own terms.
+The handset games' code, artwork and audio retain their original rights.
+The Java ME builds use Krakatau (https://github.com/Storyyeller/Krakatau)
+to apply patches to the handset JARs.

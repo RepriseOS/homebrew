@@ -1,0 +1,21 @@
+Copyright (C) RepriseOS contributors
+
+GPL-3.0-only. Provided as is, without warranty of any kind.
+
+Source: github.com/RepriseOS/homebrew
+
+Contributors:
+lgreitis (Maintainer)
+paviro (Maintainer)
+
+Local builds include the Doom shareware episode (doom1.wad) by id Software. Release archives carry Freedoom. The C library is newlib 4.5.0.20241231 (sourceware.org/newlib). COPYING.NEWLIB contains its copyright notices and licence texts.
+
+DoomGeneric by ozkl, based on Doom and Chocolate Doom. Source: github.com/ozkl/doomgeneric at dcb7a8d. Used for the Doom engine. GPL-2.0-or-later, used here under GPL-3.0-only.
+
+GnuPG SHA-1. Source: github.com/ozkl/doomgeneric, doomgeneric/sha1.c. Used for the Doom engine's SHA-1 checksums. GPL-3.0-or-later, used here under GPL-3.0-only.
+
+Freedoom 0.13.0. Source: freedoom.github.io. Used for Freedoom Phase 1 and Phase 2. BSD-3-Clause. CREDITS.txt lists the contributors. CREDITS-MUSIC.txt lists the music tracks and their authors.
+
+Nano-Java by mostazaniikkkk. Source: github.com/mostazaniikkkk/Nano-Java, src/audio at 12e4f9b. Used for the music synthesizer. CC0-1.0.
+
+The licence texts are in the LICENSE file.
