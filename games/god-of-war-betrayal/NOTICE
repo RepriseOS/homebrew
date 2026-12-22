@@ -9,15 +9,15 @@ lgreitis (Maintainer)
 
 GPL-2.0-only applies to the phoneME runtime.
 
-Licence for the RepriseOS iPod platform code and game patches without licence terms in their source: TBD.
-
-The iPod platform code and phoneME patches are in https://github.com/RepriseOS/homebrew at god-of-war-betrayal/v0.1, in games/j2me/phoneme.
+The source for the iPod platform and phoneME patches is in https://github.com/RepriseOS/homebrew, games/j2me/phoneme. For release builds, use the source archive attached to the matching game release.
 
 game.jar contains the handset game. Its code, artwork and audio retain their original rights.
 
 The C library is newlib 4.5.0.20241231 (sourceware.org/newlib). COPYING.NEWLIB contains its copyright notices and licence texts.
 
-God of War by Sony Interactive Entertainment. Mobile edition by Glu Mobile.
+God of War by Sony Interactive Entertainment. Mobile edition by Javaground and Sony Online Entertainment Los Angeles, with graphics by WayForward Technologies. Published by Sony Pictures Mobile.
+
+RepriseOS Java ME ports. Source: https://github.com/RepriseOS/homebrew, games/j2me/phoneme and games/god-of-war-betrayal. Used for original iPod platform C code, Java helpers and game patches. MIT. COPYING.PORT contains the shared MIT terms. Upstream code and patch context retain their own terms.
 
 phoneME. Source: https://github.com/slrmoon/j2me-funkey-rgnano at d5c6a2f5f46e2e321f270b8a2b2cf29b1abdf7bd. Used for the Java ME runtime (CLDC VM and MIDP). GPL-2.0-only.
 

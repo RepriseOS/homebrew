@@ -62,13 +62,13 @@ GAME_CREDITS = {
     "crazy-penguin-catapult": "Original mobile game by Digital Chocolate.",
     "diamond-rush": "Original mobile game by Gameloft.",
     "gangstar-crime-city": "Original mobile game by Gameloft.",
-    "god-of-war-betrayal": "God of War by Sony Interactive Entertainment. Mobile edition by Glu Mobile.",
-    "gravity-defied": "Based on the Gravity Defied GDTR edition (gdtr.net/handbook/tools/).",
-    "plants-vs-zombies": "Mobile edition by Electronic Arts.",
+    "god-of-war-betrayal": "God of War by Sony Interactive Entertainment. Mobile edition by Javaground and Sony Online Entertainment Los Angeles, with graphics by WayForward Technologies. Published by Sony Pictures Mobile.",
+    "gravity-defied": "Original game by Codebrew Software. Based on the Gravity Defied GDTR edition (gdtr.net/handbook/tools/).",
+    "plants-vs-zombies": "Original game by PopCap Games. Mobile edition published by Electronic Arts.",
     "pyramid-bloxx": "Original mobile game by Digital Chocolate.",
     "sonic-unleashed": "Sonic by SEGA. Mobile edition by Gameloft.",
     "tower-bloxx": "Original mobile game by Digital Chocolate.",
-    "worms-2007": "Mobile edition published by THQ Wireless.",
+    "worms-2007": "Mobile edition by Rockpool Games, published by THQ Wireless.",
 }
 
 
@@ -81,13 +81,12 @@ def contributors_of(game):
         return tomllib.load(file).get("contributors", [])
 
 
-def package_credits(game, version, sound):
+def package_credits(game, sound):
     paragraphs = [
         "GPL-2.0-only applies to the phoneME runtime.",
-        "Licence for the RepriseOS iPod platform code and game patches without"
-        " licence terms in their source: TBD.",
-        f"The iPod platform code and phoneME patches are in {HOMEBREW_URL}"
-        f" at {game}/v{version}, in games/j2me/phoneme.",
+        "The source for the iPod platform and phoneME patches is in"
+        f" {HOMEBREW_URL}, games/j2me/phoneme. For release builds, use the"
+        " source archive attached to the matching game release.",
         "game.jar contains the handset game. Its code, artwork and audio retain"
         " their original rights.",
         "The C library is newlib 4.5.0.20241231 (sourceware.org/newlib)."
@@ -103,6 +102,14 @@ def package_credits(game, version, sound):
         "notice": "\n\n".join(paragraphs),
     }
     parts = [
+        {
+            "name": "RepriseOS Java ME ports",
+            "source": f"{HOMEBREW_URL}, games/j2me/phoneme and games/{game}",
+            "used_for": "original iPod platform C code, Java helpers and game patches",
+            "license": "MIT",
+            "license_file": str(PORT.parent / "LICENSE-MIT"),
+            "notice": "COPYING.PORT contains the shared MIT terms. Upstream code and patch context retain their own terms.",
+        },
         {
             "name": "phoneME",
             "source": f"{PHONEME_URL} at {phoneme_rev()}",
@@ -202,8 +209,8 @@ def check_credits():
 
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "credits.toml"
-        for game, (name, version) in GAMES_INFO.items():
-            configure(path, package_credits(game, version, game != "gravity-defied"))
+        for game, (name, _) in GAMES_INFO.items():
+            configure(path, package_credits(game, game != "gravity-defied"))
             text_files(path, "game", name, HOMEBREW_URL)
             print(f"{game}: credits OK")
 
@@ -217,8 +224,8 @@ def write_credits(check_only):
     stale = []
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "credits.toml"
-        for game, (name, version) in GAMES_INFO.items():
-            configure(path, package_credits(game, version, game != "gravity-defied"))
+        for game, (name, _) in GAMES_INFO.items():
+            configure(path, package_credits(game, game != "gravity-defied"))
             stale += credits.write_files(
                 path,
                 kind="game",
@@ -264,7 +271,7 @@ def build(game, profile, release, java_heap_kib=None):
     core = PORT / "build/core"
     for filename in ("appdb", "lib"):
         link(core / filename, assets / filename)
-    configure(assets / "credits.toml", package_credits(game, version, sound))
+    configure(assets / "credits.toml", package_credits(game, sound))
     link(GAMES / "doom/vendor/newlib/COPYING.NEWLIB", assets / "COPYING.NEWLIB")
     external = resource_pack.build(core, assets, output, sound)
     link(PORT.parent / "LICENSE-MIT", assets / "COPYING.PORT")
