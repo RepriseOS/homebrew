@@ -15,7 +15,6 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-LAB = Path(os.environ.get("LAB", ROOT.parents[2] / "osos-lab"))
 FREEDOOM = "freedoom-0.13.0"
 FREEDOOM_SHA256 = "3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59"
 SOURCES = {
@@ -169,7 +168,7 @@ def fetch_freedoom():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--cross-prefix", default=str(LAB / "toolchains/rockbox-arm/bin/arm-elf-eabi-")
+        "--cross-prefix", default=os.environ.get("CROSS_COMPILE", "arm-elf-eabi-")
     )
     parser.add_argument("--jobs", type=int, choices=range(1, 9), default=4)
     parser.add_argument("--shareware", action="store_true", help=argparse.SUPPRESS)

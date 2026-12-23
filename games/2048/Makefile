@@ -8,9 +8,7 @@ SOURCES := main.c game.c
 ICON := icon.png
 IMAGES := tiles.png
 HEAP_KIB := 256
-LAB ?= $(abspath $(realpath .)/../../../osos-lab)
-SDK ?= $(LAB)/eapp-sdk
-CROSS_COMPILE ?= $(LAB)/toolchains/rockbox-arm/bin/arm-elf-eabi-
+include ../../sdk.mk
 
 # The icon is the 2048 tile of the strip, scaled to 55 x 55.
 icon.png: icon.py tiles.png

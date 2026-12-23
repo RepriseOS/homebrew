@@ -11,9 +11,7 @@ art_IMAGES := background.png aliens.png ships.png bombs.png shield.png ufo.png \
     ufo_explode.png alien_explode.png numbers.png
 FILES := shot.wav alien.wav ship.wav ufo.wav march.wav
 HEAP_KIB := 448
-LAB ?= $(abspath $(realpath .)/../../../osos-lab)
-SDK ?= $(LAB)/eapp-sdk
-CROSS_COMPILE ?= $(LAB)/toolchains/rockbox-arm/bin/arm-elf-eabi-
+include ../../sdk.mk
 
 # The icon and the sound effects are computed at build time.
 icon.png: icon.py aliens.png

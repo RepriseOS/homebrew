@@ -13,7 +13,19 @@ Enable the Homebrew extension. Extract a release ZIP at the root of the iPod, or
 
 ## Build
 
-Place the [RepriseOS checkout](https://github.com/RepriseOS/repriseos) beside this repository as `osos-lab/`, with its ARM toolchain installed. To use another location, export `LAB` as the absolute path to the checkout. Use Python 3.11 or later.
+Install the [eApp SDK](https://github.com/RepriseOS/eapp-sdk) next to this
+checkout as `eapp-sdk/`. To match CI, run these commands from the Homebrew root.
+
+```sh
+git clone https://github.com/RepriseOS/eapp-sdk.git ../eapp-sdk
+git -C ../eapp-sdk checkout --detach "$(cat eapp-sdk.lock)"
+```
+
+Use Python 3.11 or later, GNU make and Rockbox ARM GCC 9.5.0 on PATH.
+For other locations, export `SDK` as the absolute SDK directory and
+`CROSS_COMPILE` as the compiler prefix including the trailing hyphen.
+Run `make check check-written-credits` to validate package credits.
+To update the SDK, submit the full tested Git commit in `eapp-sdk.lock`.
 
 Run `python3.11 tools/release.py <game>/v<version>` to build the same ZIP as the tag workflow. For example, `bounce/v0.1` writes `games/bounce/build/release/bounce.zip`. Doom packages both Freedoom phases. Each Java ME ZIP includes its handset game data and Java runtime. See the [Java ME build tools](games/j2me/README.md).
 

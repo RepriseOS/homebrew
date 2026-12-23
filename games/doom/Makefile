@@ -6,9 +6,7 @@ AUTHOR := RepriseOS contributors
 REPOSITORY := https://github.com/RepriseOS/homebrew
 ICON := assets/doom-icon.png
 HEAP_KIB := 5120
-LAB ?= $(abspath $(realpath .)/../../../osos-lab)
-SDK ?= $(LAB)/eapp-sdk
-CROSS_COMPILE ?= $(LAB)/toolchains/rockbox-arm/bin/arm-elf-eabi-
+include ../../sdk.mk
 # Keep newlib's combined notices in the package as COPYING.NEWLIB.
 FILES := assets/doom1.wad assets/freedoom1.wad assets/freedoom2.wad \
     assets/CREDITS.txt assets/CREDITS-MUSIC.txt COPYING.NEWLIB

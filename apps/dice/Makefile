@@ -8,9 +8,7 @@ KIND := app
 SOURCES := main.c dice.c solids.c
 ICON := icon.png
 HEAP_KIB := 320
-LAB ?= $(abspath $(realpath .)/../../../osos-lab)
-SDK ?= $(LAB)/eapp-sdk
-CROSS_COMPILE ?= $(LAB)/toolchains/rockbox-arm/bin/arm-elf-eabi-
+include ../../sdk.mk
 
 solids.c: solids.py solids.h
 	python3 solids.py $@

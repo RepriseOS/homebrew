@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-LAB ?= $(abspath ../osos-lab)
-SDK ?= $(LAB)/eapp-sdk
+include sdk.mk
 
 GAME_PACKAGES := $(patsubst %/Makefile,%,$(shell grep -l 'eapp\.mk' games/*/Makefile))
 APP_PACKAGES := $(patsubst %/Makefile,%,$(shell grep -l 'eapp\.mk' apps/*/Makefile))

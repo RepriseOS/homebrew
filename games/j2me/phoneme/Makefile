@@ -3,10 +3,7 @@ GAME ?= sonic-unleashed
 PROFILE ?= 0
 EMBED := $(PORT)/build/core
 ROOT := $(realpath $(PORT)/../../..)
-LAB ?= $(abspath $(ROOT)/../osos-lab)
-SDK ?= $(LAB)/eapp-sdk
-CROSS_COMPILE ?= $(LAB)/toolchains/rockbox-arm/bin/arm-elf-eabi-
-export LAB SDK CROSS_COMPILE
+include ../../../sdk.mk
 
 .PHONY: all release test
 all release: $(EMBED)/.ready

@@ -8,9 +8,7 @@ SOURCES := main.c game.c
 ICON := icon.png
 FILES := fire.wav thrust.wav explode.wav ship.wav ufo.wav
 HEAP_KIB := 256
-LAB ?= $(abspath $(realpath .)/../../../osos-lab)
-SDK ?= $(LAB)/eapp-sdk
-CROSS_COMPILE ?= $(LAB)/toolchains/rockbox-arm/bin/arm-elf-eabi-
+include ../../sdk.mk
 
 # The icon and the sound effects are computed at build time.
 icon.png: icon.py
