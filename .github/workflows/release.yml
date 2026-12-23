@@ -28,14 +28,25 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick zip unzip
-      - name: Check standalone SDK builds
+      - name: Validate catalog releases
         if: github.event_name == 'pull_request'
         env:
           MAGICK: convert
         run: |
           make -C games/j2me/phoneme test
           python3 tools/release.py --check-all
-          make -C games/j2me ports
+      - name: Build Java ME ports
+        if: github.event_name == 'pull_request'
+        env:
+          MAGICK: convert
+        run: |
+          url=$(sed -n 's/^JAR_URL := //p' games/worms-2007/Makefile)
+          skip=
+          if [[ $(curl -sSL -o /dev/null -w '%{http_code}' "$url") == 404 ]]; then
+            echo "::warning::Worms 2007 skipped because its upstream JAR returned HTTP 404"
+            skip=worms-2007
+          fi
+          make -C games/j2me ports SKIP_PORTS="$skip"
       - name: Build tagged game
         if: github.event_name == 'push' && github.ref_type == 'tag'
         id: package
