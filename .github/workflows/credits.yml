@@ -17,4 +17,6 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/sdk
       - name: Check package credits
-        run: make check check-written-credits
+        run: |
+          make check check-written-credits
+          python3 -m unittest discover -s tests
