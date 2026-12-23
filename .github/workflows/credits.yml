@@ -11,18 +11,10 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    env:
-      LAB: ${{ github.workspace }}/.sdk
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: RepriseOS/repriseos
-          ref: a7a0ae6552cfc68f368deb45f7f40f25ca101ddc
-          path: .sdk
-          persist-credentials: false
-          sparse-checkout: eapp-sdk
+      - uses: ./.github/actions/sdk
       - name: Check package credits
-        run: make check check-written-credits SDK="$LAB/eapp-sdk"
+        run: make check check-written-credits

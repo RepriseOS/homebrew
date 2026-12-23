@@ -1,9 +1,11 @@
 name: Release homebrew
 on:
+  pull_request:
+    paths: ['eapp-sdk.lock', 'sdk.mk', '.github/actions/sdk/**', '.github/workflows/release.yml', 'games/release.mk', 'games/j2me/phoneme/Makefile', 'games/doom/setup.py', 'tools/release.py']
   push:
     branches: [main]
     tags: ['*/v*']
-    paths: ['.github/workflows/release.yml']
+    paths: ['.github/workflows/release.yml', 'eapp-sdk.lock', '.github/actions/sdk/**']
   workflow_dispatch:
   # GitHub evicts caches after seven days without access.
   schedule:
@@ -15,47 +17,36 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    env:
-      LAB: ${{ github.workspace }}/.sdk
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: RepriseOS/repriseos
-          ref: a7a0ae6552cfc68f368deb45f7f40f25ca101ddc
-          path: .sdk
-          persist-credentials: false
-          sparse-checkout: eapp-sdk
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        id: toolchain
-        with:
-          path: .sdk/toolchains/rockbox-arm
-          key: rockbox-arm-${{ runner.arch }}-${{ hashFiles('.sdk/dependencies.lock') }}
-      - name: Build pinned ARM compiler
-        if: steps.toolchain.outputs.cache-hit != 'true'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y bison flex texinfo libtool-bin autoconf automake
-          git init "$RUNNER_TEMP/rockbox"
-          git -C "$RUNNER_TEMP/rockbox" fetch --depth=1 https://github.com/Rockbox/rockbox.git "$(jq -r .rockbox.commit "$LAB/dependencies.lock")"
-          git -C "$RUNNER_TEMP/rockbox" checkout --detach FETCH_HEAD
-          mkdir -p "$LAB/toolchains"
-          "$RUNNER_TEMP/rockbox/tools/rockboxdev.sh" --target=a \
-            --prefix="$LAB/toolchains/rockbox-arm" --makeflags=-j8 \
-            --builddir="$RUNNER_TEMP/arm-build" --dlwhere="$RUNNER_TEMP/arm-downloads"
-      - name: Save shared ARM compiler
-        if: github.ref == 'refs/heads/main' && steps.toolchain.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: .sdk/toolchains/rockbox-arm
-          key: ${{ steps.toolchain.outputs.cache-primary-key }}
+      - uses: ./.github/actions/sdk
+      - uses: ./.sdk/.github/actions/toolchain
       - name: Install game build tools
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: github.event_name == 'pull_request' || github.ref_type == 'tag'
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick zip unzip
+      - name: Validate catalog releases
+        if: github.event_name == 'pull_request'
+        env:
+          MAGICK: convert
+        run: |
+          make -C games/j2me/phoneme test
+          python3 tools/release.py --check-all
+      - name: Build Java ME ports
+        if: github.event_name == 'pull_request'
+        env:
+          MAGICK: convert
+        run: |
+          url=$(sed -n 's/^JAR_URL := //p' games/worms-2007/Makefile)
+          skip=
+          if [[ $(curl -sSL -o /dev/null -w '%{http_code}' "$url") == 404 ]]; then
+            echo "::warning::Worms 2007 skipped because its upstream JAR returned HTTP 404"
+            skip=worms-2007
+          fi
+          make -C games/j2me ports SKIP_PORTS="$skip"
       - name: Build tagged game
         if: github.event_name == 'push' && github.ref_type == 'tag'
         id: package

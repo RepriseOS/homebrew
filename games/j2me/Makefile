@@ -4,7 +4,7 @@ PORTS := block-breaker-deluxe-2 bounce crazy-penguin-catapult diamond-rush gangs
 .PHONY: all ports
 all: ports
 ports:
-	@set -e; for port in $(PORTS); do $(MAKE) -C ../$$port; done
+	@set -e; for port in $(filter-out $(SKIP_PORTS),$(PORTS)); do $(MAKE) -C ../$$port; done
 
 vendor/krakatau.tar.gz:
 	@mkdir -p vendor

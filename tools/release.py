@@ -10,6 +10,26 @@ import zipfile
 from catalog import FIRST_PARTY, ROOT, VERSION, sources
 
 
+def check_all():
+    """Exercise each catalog package with the version in its build recipe."""
+    sys.path.insert(0, str(ROOT / "games/j2me/phoneme"))
+    from package import GAMES_INFO
+
+    for entry in sources():
+        if entry["repo"] != FIRST_PARTY or entry["distribution"] != "package":
+            continue
+        port = ROOT / entry["path"]
+        if port.name in GAMES_INFO:
+            version = GAMES_INFO[port.name][1]
+        else:
+            version = next(
+                line.removeprefix("VERSION :=").strip()
+                for line in (port / "Makefile").read_text().splitlines()
+                if line.startswith("VERSION :=")
+            )
+        print(build(entry["tag_prefix"] + version), flush=True)
+
+
 def build(tag):
     for entry in sources():
         if entry["repo"] != FIRST_PARTY or entry["distribution"] != "package":
@@ -47,8 +67,13 @@ def build(tag):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("tag", help="package folder and version, e.g. bounce/v0.1")
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--check-all", action="store_true")
+    target.add_argument("tag", nargs="?", help="package folder and version, e.g. bounce/v0.1")
     args = parser.parse_args()
+    if args.check_all:
+        check_all()
+        sys.exit(0)
     asset = build(args.tag)
     print(asset)
     if "GITHUB_OUTPUT" in os.environ:
