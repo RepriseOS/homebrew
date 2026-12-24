@@ -22,6 +22,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/sdk
+      - name: Check firmware names
+        run: python3 "$SDK/firmware/names.py" --header "$SDK/firmware/osos-2.0.5.h" --allow names.allow games apps tools
       - uses: ./.sdk/.github/actions/toolchain
       - name: Install game build tools
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'

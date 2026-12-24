@@ -40,8 +40,11 @@ static void capture_launch_memory(void)
 
 static void sample_cpu_divider(void)
 {
-    uint32_t clkcon1 = *(const volatile uint32_t *)0x3c500004;
-    unsigned divider = (clkcon1 & (1u << 30)) ? 2 * (((clkcon1 >> 24) & 31u) + 1) : 1;
+    uint32_t clkcon1 = *(const volatile uint32_t *)ADDR_ClockRegister_Control1;
+    unsigned divider = (clkcon1 & ClockControl1_CpuDividerEnable)
+                           ? 2 * (((clkcon1 >> ClockControl1_CpuDividerShift) &
+                                   ClockControl1_CpuDividerMask) + 1)
+                           : 1;
     if (!min_cpu_divider || divider < min_cpu_divider) {
         min_cpu_divider = divider;
         ++console_revision;
