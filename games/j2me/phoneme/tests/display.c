@@ -53,6 +53,25 @@ int main(void)
             assert(fb.pixels[y * WIDTH + x] == expected);
         }
     }
+    /* Partial paints that start on odd and even columns. */
+    static uint16_t before[WIDTH * HEIGHT];
+    for (int x1 = 1; x1 < 9; ++x1) {
+        int x2 = x1 + 40 + x1, y1 = 3, y2 = 90;
+        memcpy(before, fb.pixels, sizeof before);
+        for (unsigned i = 0; i < sizeof square / sizeof *square; ++i) square[i] = i * 3 + x1;
+        phone_display_present(square, 128, 128, x1, y1, x2, y2);
+        phone_display_draw(&fb);
+        for (int y = 0; y < HEIGHT; ++y) {
+            for (int x = 0; x < WIDTH; ++x) {
+                int sx = x - (WIDTH - HEIGHT) / 2, sy = y * 128 / HEIGHT;
+                int inside = sx >= 0 && sx < HEIGHT && sy >= y1 && sy < y2;
+                sx = sx * 128 / HEIGHT;
+                inside = inside && sx >= x1 && sx < x2;
+                assert(fb.pixels[y * WIDTH + x] ==
+                       (inside ? square[sy * 128 + sx] : before[y * WIDTH + x]));
+            }
+        }
+    }
     uint16_t tower[208 * 160];
     memset(tower, 0x45, sizeof tower);
     phone_display_present(tower, 208, 160, 0, 0, 208, 160);

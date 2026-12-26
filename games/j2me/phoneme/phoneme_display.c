@@ -4,6 +4,7 @@
 /* The SDK swaps its borrowed surface on every callback, including Java sleeps. */
 static _Alignas(4) uint16_t screen[EAPP_SCREEN_HEIGHT][EAPP_SCREEN_WIDTH];
 static int source_width, source_height, draw_width, draw_height;
+/* The byte offset in a source row of each drawn column. */
 static uint16_t column[EAPP_SCREEN_WIDTH];
 static unsigned row_offset[EAPP_SCREEN_HEIGHT];
 
@@ -25,6 +26,34 @@ static void copy_screen(uint16_t *dest, const uint16_t *src)
     }
 #endif
     memcpy(dest, src, sizeof screen);
+}
+
+typedef uint32_t __attribute__((may_alias)) pixel_pair;
+
+static uint32_t source_pixel(const uint16_t *row, unsigned offset)
+{
+    return *(const uint16_t *)((const char *)row + offset);
+}
+
+/* Draws the columns from `first` up to `last` of a row. Eight at a time go two
+ * pixels per store, the rest one by one. */
+static void scale_row(uint16_t *out, const uint16_t *row, int first, int last)
+{
+    int x = first;
+    if (x < last && ((uintptr_t)(out + x) & 2)) {
+        out[x] = source_pixel(row, column[x]);
+        ++x;
+    }
+    for (; last - x >= 8; x += 8) {
+        pixel_pair *pair = (pixel_pair *)(out + x);
+        const uint16_t *from = column + x;
+        pair[0] = source_pixel(row, from[0]) | source_pixel(row, from[1]) << 16;
+        pair[1] = source_pixel(row, from[2]) | source_pixel(row, from[3]) << 16;
+        pair[2] = source_pixel(row, from[4]) | source_pixel(row, from[5]) << 16;
+        pair[3] = source_pixel(row, from[6]) | source_pixel(row, from[7]) << 16;
+    }
+    for (; x < last; ++x)
+        out[x] = source_pixel(row, column[x]);
 }
 
 void phone_display_present(const uint16_t *pixels, int width, int height,
@@ -60,7 +89,7 @@ void phone_display_present(const uint16_t *pixels, int width, int height,
             draw_height = EAPP_SCREEN_HEIGHT;
             draw_width = draw_height * width / height;
         }
-        for (int x = 0; x < draw_width; ++x) column[x] = x * width / draw_width;
+        for (int x = 0; x < draw_width; ++x) column[x] = x * width / draw_width * sizeof(*pixels);
         for (int y = 0; y < draw_height; ++y) row_offset[y] = (y * height / draw_height) * width;
         memset(screen, 0, sizeof screen);
     }
@@ -77,8 +106,7 @@ void phone_display_present(const uint16_t *pixels, int width, int height,
             continue;
         }
         const uint16_t *row = pixels + row_offset[y];
-        for (int x = first; x < last; ++x)
-            out[x] = row[column[x]];
+        scale_row(out, row, first, last);
     }
 }
 
