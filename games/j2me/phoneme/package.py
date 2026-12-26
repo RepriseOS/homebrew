@@ -73,7 +73,7 @@ GAME_CREDITS = {
 
 
 def contributors_of(game):
-    """The list in the game's contributors.toml."""
+    """The game's list from tools/contributors.py."""
     path = GAMES / game / "contributors.toml"
     if not path.exists():
         return []
