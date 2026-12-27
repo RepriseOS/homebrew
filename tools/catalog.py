@@ -8,6 +8,8 @@ import tomllib
 from urllib.parse import quote
 from pathlib import Path
 
+import carts
+
 ROOT = Path(__file__).resolve().parents[1]
 FIRST_PARTY = "RepriseOS/homebrew"
 VERSION = re.compile(r"[0-9]+(?:\.[0-9]+){1,2}")
@@ -45,13 +47,31 @@ def sources():
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", package_id) or package_id in ids:
             raise ValueError(f"Invalid or duplicate package ID: {package_id}")
         ids.add(package_id)
-        if kind not in {"game", "app"} or distribution not in {"package", "source"}:
+        if kind not in {"game", "app"} or distribution not in {
+            "package",
+            "source",
+            "cart",
+        }:
             raise ValueError(f"Invalid kind or distribution for {slug}")
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
             raise ValueError(f"Invalid GitHub repository: {repo}")
         path = config.get("path", f"{kind}s/{slug}" if repo == FIRST_PARTY else "")
         if path and any(part in {"", ".", ".."} for part in path.split("/")):
             raise ValueError(f"Invalid source path: {path}")
+        if distribution == "cart":
+            entries.append(
+                dict(
+                    id=package_id,
+                    name=config["name"],
+                    kind=kind,
+                    repo=repo,
+                    path=path,
+                    distribution=distribution,
+                    **carts.details(slug, config),
+                    **game_details(slug, config),
+                )
+            )
+            continue
         if repo == FIRST_PARTY:
             for file in ("README.md", "Makefile", "screenshots/gameplay.png"):
                 if not (ROOT / path / file).is_file():
@@ -133,11 +153,21 @@ def main():
     parser.add_argument("--out", type=Path, default=ROOT / "build/catalog-v1.json")
     args = parser.parse_args()
     entries = sources()
+    games = [entry for entry in entries if entry["distribution"] == "cart"]
+    entries = [entry for entry in entries if entry["distribution"] != "cart"]
     repos = {entry["repo"] for entry in entries}
     releases = {repo: github_releases(repo) if args.released else [] for repo in repos}
     result = [listing(entry, releases[entry["repo"]]) for entry in entries]
+    cart_repos = {entry["repo"] for entry in games} if args.released else ()
+    cart_releases = {repo: carts.releases_of(repo) for repo in cart_repos}
+    # Apart from "entries", which installers unpack as ZIP files.
+    document = {
+        "schema": 1,
+        "entries": result,
+        "carts": carts.listings(games, cart_releases),
+    }
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps({"schema": 1, "entries": result}, indent=2) + "\n")
+    args.out.write_text(json.dumps(document, indent=2) + "\n")
 
 
 if __name__ == "__main__":
