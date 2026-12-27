@@ -24,6 +24,8 @@ Run `python3.11 tools/catalog.py` for an offline preview, or add `--released` to
 
 The Homebrew extension also opens [PodBox Arcade](https://github.com/anthonyfletcher/podbox) games, which are single `.pbg` files. The catalog links to the file in your own GitHub release.
 
+Write one in the [Arcade IDE](https://anthonyfletcher.github.io/podbox/ide/), which runs in a browser. The [Arcade manual](https://github.com/anthonyfletcher/podbox/blob/master/arcade/manual/README.md) describes the language and every function.
+
 ```toml
 [my-arcade-game]
 name = "My Arcade Game"
