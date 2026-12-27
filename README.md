@@ -11,6 +11,8 @@ Games and apps for the RepriseOS Homebrew extension.
 
 Enable the Homebrew extension. Extract a release ZIP at the root of the iPod, or copy a built game folder into `/Reprise/Games/` or an app folder into `/Reprise/Apps/`. Eject the iPod and open **Extras → Games** or **Extras → Apps**. Saves live separately under `/Reprise/Data/Games/` and `/Reprise/Data/Apps/`.
 
+PodBox Arcade games are single `.pbg` files. Copy them into `/Reprise/Games/` or `/Reprise/Apps/`. The [catalog](catalog/sources.toml) links to the games their authors release.
+
 ## Build
 
 Install the [eApp SDK](https://github.com/RepriseOS/eapp-sdk) next to this
