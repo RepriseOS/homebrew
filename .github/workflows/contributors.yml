@@ -64,7 +64,6 @@ jobs:
             apps/*/credits.toml
             apps/*/NOTICE
             apps/*/LICENSE
-            apps/*/COPYING.*
           commit-message: 'chore: update contributor credits'
           title: 'chore: update contributor credits'
           body-path: ${{ runner.temp }}/contributors.md
