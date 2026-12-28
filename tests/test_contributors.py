@@ -34,6 +34,7 @@ class ContributorTests(unittest.TestCase):
             commit(
                 "c1",
                 author("Paul", "paul@example.test", "paviro"),
+                author("Credits", "credits@example.test", "credits[bot]"),
                 author("Claude", "noreply@anthropic.com"),
                 author("aider (gpt-5.4)", "aider@aider.chat"),
             ),
@@ -85,7 +86,9 @@ class ContributorTests(unittest.TestCase):
         self.assertEqual(contributors.updated(added, []), text)
 
     def test_a_java_me_list_file_gains_the_line(self):
-        self.assertEqual(contributors.updated("", ["Alice"]), 'contributors = ["Alice"]\n')
+        self.assertEqual(
+            contributors.updated("", ["Alice"]), 'contributors = ["Alice"]\n'
+        )
 
     def test_package_of(self):
         self.assertEqual(contributors.package_of("games/doom/Makefile"), "games/doom")

@@ -14,8 +14,9 @@ mkdir -p "$arm/bin" /out
 for tool in gcc g++ as ar ld objcopy objdump nm strip ranlib; do
     ln -sf "/usr/bin/arm-linux-gnueabi-$tool" "$arm/bin/$tool"
 done
-make -C "$MEHOME/pcsl" -j8 PCSL_PLATFORM=linux_i386_gcc NETWORK_MODULE=bsd/generic CFLAGS="-c -m32 -O2 -I/usr/include/x86_64-linux-gnu" LD_FLAGS=-m32
-make -C "$MEHOME/pcsl" -j8 NETWORK_MODULE=bsd/generic GNU_TOOLS_DIR="$arm" PCSL_EXTRA_CFLAGS="$flags"
+# One job: its modules copy shared headers again while others compile.
+make -C "$MEHOME/pcsl" -j1 PCSL_PLATFORM=linux_i386_gcc NETWORK_MODULE=bsd/generic CFLAGS="-c -m32 -O2 -I/usr/include/x86_64-linux-gnu" LD_FLAGS=-m32
+make -C "$MEHOME/pcsl" -j1 NETWORK_MODULE=bsd/generic GNU_TOOLS_DIR="$arm" PCSL_EXTRA_CFLAGS="$flags"
 make -C "$JVMWorkSpace/build/linux_arm_926" product GNU_TOOLS_DIR="$arm" GCC_VERSION= \
     USE_LIBFLOAT=false ALWAYS_LSW_FIRST_FOR_DOUBLE=true ENABLE_TIMER_THREAD=false ENABLE_NPCE=false \
     ENABLE_PCSL=true ENABLE_ISOLATES=false ENABLE_WTK_PROFILER=false ENABLE_JAVA_DEBUGGER=false \

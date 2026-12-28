@@ -1,4 +1,4 @@
-"""Build the installable ZIP of a first-party game or app for a release tag."""
+"""Build the .eapp file of a first-party game or app for a release tag."""
 
 import argparse
 import os
@@ -49,16 +49,16 @@ def build(tag):
     subprocess.run(["make", "-j8", "release", "PROFILE=0"], cwd=port, check=True)
 
     package_id = entry["id"]
-    folder = "Apps" if entry["kind"] == "app" else "Games"
-    asset = port / "build/release" / f"{package_id}.zip"
+    asset = port / "build/release" / f"{package_id}.eapp"
     with zipfile.ZipFile(asset) as archive:
-        manifest = plistlib.loads(
-            archive.read(f"Reprise/{folder}/{package_id}/Manifest.plist")
-        )
+        manifest = plistlib.loads(archive.read("Manifest.plist"))
         if manifest["GUID"] != package_id or tag != prefix + manifest["Version"]:
             raise ValueError(
                 f"{asset.name} has an ID or version that does not match {tag}"
             )
+        for info in archive.infolist():
+            if info.compress_type != zipfile.ZIP_STORED:
+                raise ValueError(f"Compressed file in {asset.name}: {info.filename}")
         bad_file = archive.testzip()
         if bad_file:
             raise ValueError(f"Corrupt file in {asset.name}: {bad_file}")
@@ -69,7 +69,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--check-all", action="store_true")
-    target.add_argument("tag", nargs="?", help="package folder and version, e.g. bounce/v0.1")
+    target.add_argument(
+        "tag", nargs="?", help="package folder and version, e.g. bounce/v0.1"
+    )
     args = parser.parse_args()
     if args.check_all:
         check_all()

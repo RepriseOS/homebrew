@@ -6,7 +6,7 @@ The [MIT license](LICENSE-MIT) covers our original iPod platform C code, Java he
 
 Run `make -C games/bounce` for one game or `make -C games/j2me ports` for all ports. Builds need Docker with Linux amd64 support, Cargo, ImageMagick, and the RepriseOS eApp SDK and ARM toolchain. See the [SDK and compiler setup](../../README.md#build) for path overrides.
 
-`make -C games/bounce release` writes `games/bounce/build/release/bounce.zip`. The unpacked game is in `games/bounce/build/phoneme/bounce/`.
+`make -C games/bounce release` writes `games/bounce/build/release/bounce.eapp`.
 
 The shared build bundles the phoneME `lib/` and `appdb/` defaults into `resources.pak` for every port. Some ports also include `graphics.pak` for predecoded PNGs. Ship the packs with their matching `midp.emod`, which contains the file indexes. The game JAR, streamed audio, soundbank and licenses stay separate. Writable saves live in the game's data folder and take precedence over packed defaults.
 

@@ -1,7 +1,7 @@
 name: Release homebrew
 on:
   pull_request:
-    paths: ['eapp-sdk.lock', 'sdk.mk', '.github/actions/sdk/**', '.github/workflows/release.yml', 'games/release.mk', 'games/j2me/phoneme/Makefile', 'games/doom/setup.py', 'tools/release.py']
+    paths: ['eapp-sdk.lock', 'sdk.mk', '.github/actions/sdk/**', '.github/workflows/release.yml', 'games/**', 'apps/**', 'catalog/**', 'tools/**']
   push:
     branches: [main]
     tags: ['*/v*']
@@ -22,21 +22,23 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/sdk
+      - name: Check firmware names
+        run: python3 "$SDK/firmware/names.py" --header "$SDK/firmware/osos-2.0.5.h" --allow names.allow games apps tools
       - uses: ./.sdk/.github/actions/toolchain
       - name: Install game build tools
-        if: github.event_name == 'pull_request' || github.ref_type == 'tag'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick zip unzip
       - name: Validate catalog releases
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         env:
           MAGICK: convert
         run: |
           make -C games/j2me/phoneme test
           python3 tools/release.py --check-all
       - name: Build Java ME ports
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         env:
           MAGICK: convert
         run: |
@@ -78,4 +80,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" release/*.zip --verify-tag --title "$TAG" --notes "See the game README for controls and credits."
+          gh release create "$TAG" release/*.eapp --verify-tag --title "$TAG" --notes "See the game README for controls and credits."

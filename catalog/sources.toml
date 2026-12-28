@@ -79,3 +79,413 @@ distribution = "package"
 name = "Dice"
 kind = "app"
 distribution = "package"
+
+# PodBox Arcade games. Their authors release the .pbg files.
+[chess]
+name = "Chess"
+description = "Play chess against the iPod at eight levels, or against someone next to you."
+controls = [
+    { input = "Wheel", action = "Step through the pieces that can move, then through their squares." },
+    { input = "Center", action = "Pick up or put down the piece." },
+    { input = "Previous", action = "Put the piece back." },
+    { input = "Next", action = "Go to the list of moves and back." },
+    { input = "Hold Menu", action = "Pause. The menu starts a new game, takes back a move and sets the level." },
+]
+repo = "anthonyfletcher/podbox-game-chess"
+distribution = "cart"
+asset = "chess.pbg"
+author = "Anthony Fletcher"
+license = ["MIT", "CC-BY-SA-3.0"]
+license_file = "LICENSE"
+license_sha256 = "cd8d30d072b16dcabc2f75662febaa93d1c3f028ab73127bc7771a8905f14805"
+notice = """
+Chess
+Copyright (c) 2026 Anthony Fletcher
+https://github.com/anthonyfletcher/podbox-game-chess
+
+The game is under the MIT licence.
+
+The piece-square table values are Tomasz Michniewski's Simplified Evaluation Function, as the Chess Programming Wiki gives them. They are under CC BY-SA 3.0.
+https://www.chessprogramming.org/Simplified_Evaluation_Function
+https://creativecommons.org/licenses/by-sa/3.0/
+"""
+
+[loop]
+name = "Loop"
+description = "Turn the pipes until every network is closed and fills with its liquid."
+controls = [
+    { input = "Previous / Next", action = "Move left or right." },
+    { input = "Menu / Play/Pause", action = "Move up or down." },
+    { input = "Wheel", action = "Step through the pipes." },
+    { input = "Center", action = "Turn the pipe." },
+    { input = "Hold Menu", action = "Pause. The menu has eight colour sets." },
+]
+repo = "anthonyfletcher/podbox-game-loop"
+distribution = "cart"
+asset = "loop.pbg"
+author = "kreyk29, Arcade version by the PodBox authors"
+license = ["0BSD", "CC-BY-NC-SA-4.0"]
+license_file = "LICENSE"
+license_sha256 = "d361c156045ece57abbb772f513060608167b0a50f92f551213b33964c807833"
+notice = """
+Loop
+Original game by kreyk29
+https://kreyk29.itch.io/loop
+https://www.lexaloffle.com/bbs/?pid=109978
+
+Arcade version: Copyright (C) 2026 by the PodBox authors
+https://github.com/anthonyfletcher/podbox-game-loop
+This version is written afresh and is under the 0BSD licence.
+
+The 32 levels are by kreyk29, from the original game. They are under CC BY-NC-SA 4.0: credit kreyk29, no commercial use, and share anything made from them alike.
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+"""
+
+[spike-wars]
+name = "Spike Wars"
+description = "Take turns with a computer team to blast each other off an island that every explosion carves up."
+controls = [
+    { input = "Wheel", action = "Aim." },
+    { input = "Previous / Next", action = "Walk." },
+    { input = "Play/Pause", action = "Jump. Press twice quickly for a back-flip." },
+    { input = "Center", action = "Hold to charge and let go to fire." },
+    { input = "Menu", action = "Choose a weapon. Hold to pause." },
+]
+repo = "anthonyfletcher/podbox-game-spike-wars"
+distribution = "cart"
+asset = "spikewars.pbg"
+author = "Anthony Fletcher"
+license = ["0BSD"]
+license_file = "LICENSE"
+license_sha256 = "d361c156045ece57abbb772f513060608167b0a50f92f551213b33964c807833"
+notice = """
+Spike Wars
+Copyright (C) 2026 by the PodBox authors
+https://github.com/anthonyfletcher/podbox-game-spike-wars
+"""
+
+[spring-bots]
+name = "Spring Bots"
+description = "Wire the robots together and stomp every flower to reach the next of 32 islands."
+controls = [
+    { input = "Previous / Next", action = "Step left or right." },
+    { input = "Menu / Play/Pause", action = "Step up or down." },
+    { input = "Center", action = "Take back a step." },
+    { input = "Hold Menu", action = "Pause. The menu goes back to any level reached so far." },
+]
+repo = "anthonyfletcher/podbox-game-spring-bots"
+distribution = "cart"
+asset = "springbots.pbg"
+author = "Anthony Fletcher"
+license = ["0BSD"]
+license_file = "LICENSE"
+license_sha256 = "d361c156045ece57abbb772f513060608167b0a50f92f551213b33964c807833"
+notice = """
+Spring Bots
+Copyright (C) 2026 by the PodBox authors
+https://github.com/anthonyfletcher/podbox-game-spring-bots
+
+The mechanics are inspired by Dust Bunny by Adam Atomic. The code, art and levels are new.
+https://www.lexaloffle.com/bbs/?pid=166577
+"""
+
+[marble-chain]
+name = "Marble Chain"
+description = "Shoot balls into the rolling chain and match three before it reaches the hole."
+controls = [
+    { input = "Touch the wheel", action = "Aim at that side." },
+    { input = "Center", action = "Shoot. Hold to swap the two balls." },
+    { input = "Play/Pause", action = "Swap the two balls." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "marbles"
+distribution = "cart"
+asset = "marbles.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Marble Chain
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/marbles-1.png", "docs/screenshots/marbles-2.png", "docs/screenshots/marbles-3.png"]
+
+[bubble-beat]
+name = "Bubble Beat"
+description = "Pop bubbles in threes while the ceiling comes down to the bars of your music."
+controls = [
+    { input = "Wheel", action = "Aim." },
+    { input = "Previous / Next", action = "Nudge the aim." },
+    { input = "Center", action = "Shoot. A shot on the beat counts double." },
+    { input = "Play/Pause", action = "Swap the two bubbles." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "bubblebeat"
+distribution = "cart"
+asset = "bubblebeat.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Bubble Beat
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/bubblebeat-1.png", "docs/screenshots/bubblebeat-2.png", "docs/screenshots/bubblebeat-3.png"]
+
+[sloop]
+name = "Sloop"
+description = "Swing a wrecking ball into the blocks that land on the beat of your music."
+controls = [
+    { input = "Wheel", action = "Swing the ball." },
+    { input = "Play/Pause", action = "Give the ball a hard shove." },
+    { input = "Previous / Next", action = "Nudge the ball." },
+    { input = "Center", action = "Start." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "sloop"
+distribution = "cart"
+asset = "sloop.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Sloop
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/sloop-1.png", "docs/screenshots/sloop-2.png", "docs/screenshots/sloop-3.png"]
+
+[pulse-tunnel]
+name = "Pulse Tunnel"
+description = "Fly down a tunnel where enemies, gates and pickups arrive on the beat of your music."
+controls = [
+    { input = "Touch the wheel", action = "Steer to that side. The ship fires by itself." },
+    { input = "Center", action = "Drop a bomb that clears the tunnel." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "pulsetunnel"
+distribution = "cart"
+asset = "pulsetunnel.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Pulse Tunnel
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/pulsetunnel-1.png", "docs/screenshots/pulsetunnel-2.png", "docs/screenshots/pulsetunnel-3.png"]
+
+[beat-dancer-3d]
+name = "Beat Dancer 3D"
+description = "Watch a robot dance on a disco floor in time with your music."
+controls = [
+    { input = "Wheel", action = "Turn the view." },
+    { input = "Previous / Next", action = "Change the dance style." },
+    { input = "Play/Pause", action = "Turn the moving camera on or off." },
+    { input = "Center", action = "Start a spin." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "beatdancer"
+distribution = "cart"
+asset = "beatdancer.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Beat Dancer 3D
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/beatdancer-1.png", "docs/screenshots/beatdancer-2.png", "docs/screenshots/beatdancer-3.png"]
+
+[kremlin-blocks]
+name = "Kremlin Blocks"
+description = "Fill rows with falling blocks in a city of onion domes."
+controls = [
+    { input = "Wheel", action = "Move the block." },
+    { input = "Previous / Next", action = "Rotate the block left or right." },
+    { input = "Play/Pause", action = "Hold to drop the block faster." },
+    { input = "Center", action = "Drop the block at once." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "kremlinblocks"
+distribution = "cart"
+asset = "kremlinblocks.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Kremlin Blocks
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/kremlinblocks-1.png", "docs/screenshots/kremlinblocks-2.png", "docs/screenshots/kremlinblocks-3.png"]
+
+[outpost-echo-3d]
+name = "Outpost Echo 3D"
+description = "Restore a silent research station, sector by sector, past its security robots."
+controls = [
+    { input = "Wheel", action = "Turn." },
+    { input = "Center", action = "Start or stop walking." },
+    { input = "Previous", action = "Hold to walk backward." },
+    { input = "Next", action = "Use doors, terminals and exits." },
+    { input = "Play/Pause", action = "Use the tool. Hold to switch tools." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "outpostecho"
+distribution = "cart"
+asset = "outpostecho.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Outpost Echo 3D
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/outpostecho-1.png", "docs/screenshots/outpostecho-2.png", "docs/screenshots/outpostecho-3.png"]
+
+[pocket-city-3d]
+name = "Pocket City 3D"
+description = "Drive and walk through an open city, take on twenty jobs and keep ahead of the police."
+controls = [
+    { input = "Wheel", action = "Steer, or turn on foot." },
+    { input = "Center", action = "Hold to drive or walk." },
+    { input = "Previous", action = "Hold to brake and reverse." },
+    { input = "Next", action = "Get in or out of a car." },
+    { input = "Play/Pause", action = "Handbrake. On foot, hold it while walking to run." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "pocketcity"
+distribution = "cart"
+asset = "pocketcity.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Pocket City 3D
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/pocketcity-1.png", "docs/screenshots/pocketcity-2.png", "docs/screenshots/pocketcity-3.png"]
+
+[pocket-golf-deluxe]
+name = "Pocket Golf Deluxe"
+description = "Putt through 36 mini golf holes with tunnels, teleporters, gates and ice."
+controls = [
+    { input = "Wheel", action = "Aim." },
+    { input = "Center", action = "Hold to set the power and let go to putt." },
+    { input = "Previous", action = "Turn precise aiming on or off." },
+    { input = "Next", action = "Turn the guide on or off." },
+    { input = "Play/Pause", action = "Show the whole hole." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "pocketgolf"
+distribution = "cart"
+asset = "pocketgolf.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Pocket Golf Deluxe
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/pocketgolf-1.png", "docs/screenshots/pocketgolf-2.png", "docs/screenshots/pocketgolf-3.png"]
+
+[pocket-golf-3d]
+name = "Pocket Golf 3D"
+description = "Play nine holes of golf over a rolling landscape with wind, water and bunkers."
+controls = [
+    { input = "Wheel", action = "Aim." },
+    { input = "Previous / Next", action = "Choose the club." },
+    { input = "Center", action = "Start the swing, set the power, then set the accuracy." },
+    { input = "Play/Pause", action = "Show the hole from above." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "pocketgolf3d"
+distribution = "cart"
+asset = "pocketgolf3d.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Pocket Golf 3D
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/pocketgolf3d-1.png", "docs/screenshots/pocketgolf3d-2.png", "docs/screenshots/pocketgolf3d-3.png"]
+
+[pocket-wings-3d]
+name = "Pocket Wings 3D"
+description = "Fly a small aircraft over six landscapes and find their landmarks."
+controls = [
+    { input = "Wheel", action = "Bank and turn." },
+    { input = "Previous / Next", action = "Hold to climb or dive." },
+    { input = "Play/Pause", action = "Change the speed." },
+    { input = "Center", action = "Switch between the outside view and the cockpit." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "pocketwings"
+distribution = "cart"
+asset = "pocketwings.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Pocket Wings 3D
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/pocketwings-1.png", "docs/screenshots/pocketwings-2.png", "docs/screenshots/pocketwings-3.png"]
+
+[powder-run-3d]
+name = "Powder Run 3D"
+description = "Ski down an endless mountain between pines and boulders."
+controls = [
+    { input = "Wheel", action = "Carve left or right." },
+    { input = "Next", action = "Hold to tuck for speed." },
+    { input = "Previous", action = "Hold to slow down." },
+    { input = "Center", action = "Jump." },
+    { input = "Play/Pause", action = "Move the camera." },
+    { input = "Hold Menu", action = "Pause." },
+]
+repo = "cyberdeliaAI/podbox-games"
+path = "powderrun"
+distribution = "cart"
+asset = "powderrun.pbg"
+author = "Cyberdelia"
+license = ["MIT"]
+license_file = "LICENSE"
+license_sha256 = "af0c9c631529e8944099309d865a7c9980902f52614382029658fd4f471fc85c"
+notice = """
+Powder Run 3D
+Copyright (c) 2026 Cyberdelia
+https://github.com/cyberdeliaAI/podbox-games
+"""
+screenshots = ["docs/screenshots/powderrun-1.png", "docs/screenshots/powderrun-2.png", "docs/screenshots/powderrun-3.png"]

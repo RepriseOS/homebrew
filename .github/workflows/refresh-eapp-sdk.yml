@@ -1,0 +1,104 @@
+name: Refresh eApp SDK
+on:
+  schedule:
+    - cron: '47 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: refresh-eapp-sdk
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'RepriseOS/homebrew' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check eApp SDK revision
+        id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/eapp-sdk"
+          git clone --quiet --filter=blob:none --single-branch --branch main --no-checkout \
+            https://github.com/RepriseOS/eapp-sdk.git "$source_dir"
+          # Everything that builds or packages apps and games.
+          paths=(. ':(exclude)docs' ':(exclude)*.md' ':(exclude).github/workflows')
+          current=$(cat eapp-sdk.lock)
+          [[ "$current" =~ ^[0-9a-f]{40}$ ]]
+          git -C "$source_dir" merge-base --is-ancestor "$current" HEAD
+          if git -C "$source_dir" diff --quiet "$current" HEAD -- "${paths[@]}"; then
+            exit 0
+          fi
+          next=$(git -C "$source_dir" log -1 --first-parent --format=%H -- "${paths[@]}")
+          [[ "$next" =~ ^[0-9a-f]{40}$ ]]
+          git -C "$source_dir" merge-base --is-ancestor "$current" "$next"
+          # Read both peer files at one immutable revision.
+          peer=$(gh api repos/RepriseOS/repriseos/commits/main --jq .sha)
+          pinned=$(git -C "$source_dir" show "$next:reversing.lock" | jq -er .commit)
+          [[ "$pinned" =~ ^[0-9a-f]{40}$ ]]
+          peer_pin=$(gh api "repos/RepriseOS/repriseos/contents/rvx-sdk/reversing.lock?ref=$peer" -H 'Accept: application/vnd.github.raw' --jq .commit)
+          if [[ "$peer_pin" != "$pinned" ]]; then
+            echo "::notice::Waiting for RepriseOS/repriseos to reach RepriseOS/reversing@$pinned."
+            echo "hold=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh api "repos/RepriseOS/repriseos/contents/rvx-sdk/osos-2.0.5.h?ref=$peer" -H 'Accept: application/vnd.github.raw' > "$RUNNER_TEMP/peer.h"
+          git -C "$source_dir" show "$next:firmware/osos-2.0.5.h" | cmp - "$RUNNER_TEMP/peer.h"
+          echo "$next" > eapp-sdk.lock
+          git diff --check
+          echo "revision=$next" >> "$GITHUB_OUTPUT"
+      - name: Maintain one update PR
+        if: steps.pin.outputs.hold != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ steps.pin.outputs.revision }}
+          BRANCH: automation/eapp-sdk
+        shell: bash
+        run: |
+          set -euo pipefail
+          pr=$(gh pr list --base main --head "$BRANCH" --state open --json number,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository == false) | .number')
+          previous="refs/remotes/origin/$BRANCH"
+          if git show-ref --verify --quiet "$previous" && ! git merge-base --is-ancestor "$previous" HEAD; then
+            if [[ $(git log -1 --format=%ae "$previous") != '41898282+github-actions[bot]@users.noreply.github.com' ]]; then
+              echo "::error::Manual changes on $BRANCH. Please review."
+              exit 1
+            fi
+          fi
+          if [[ -z "$REVISION" ]]; then
+            if [[ -n "$pr" ]]; then gh pr close "$pr"; fi
+            exit 0
+          fi
+
+          title='chore: update eApp SDK'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- eapp-sdk.lock
+          parents=(-p HEAD)
+          if git show-ref --verify --quiet "$previous"; then
+            if git diff --cached --quiet "$previous" && [[ -n "$pr" ]]; then exit 0; fi
+            # Keep previous automation commits as parents so every push is fast-forward.
+            if ! git merge-base --is-ancestor "$previous" HEAD; then
+              parents=(-p HEAD -p "$previous")
+            fi
+          fi
+          tree=$(git write-tree)
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "$title" -m "RepriseOS/eapp-sdk@$REVISION")
+          git push origin "$commit:refs/heads/$BRANCH"
+          if [[ -z "$pr" ]]; then
+            gh pr create --base main --head "$BRANCH" --title "$title" \
+              --body 'Tracks eApp SDK changes on RepriseOS/eapp-sdk main. The latest commit identifies the upstream revision.'
+          fi
+          gh workflow run release.yml --ref "$BRANCH"

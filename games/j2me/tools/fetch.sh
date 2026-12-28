@@ -8,7 +8,8 @@ fetch() {
 
     part=$(mktemp "$file.XXXXXX")
     trap 'rm -f "$part"' EXIT
-    curl -fL "$url" -o "$part"
+    # archive.org closes some transfers early.
+    curl -fL --retry 10 --retry-delay 2 --retry-all-errors "$url" -o "$part"
     printf '%s  %s\n' "$checksum" "$part" | shasum -a 256 -c -
     mv "$part" "$file"
     trap - EXIT
