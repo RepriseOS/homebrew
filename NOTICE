@@ -14,8 +14,8 @@ games carry newlib's combined notices in COPYING.NEWLIB.
 The Java ME games use the phoneME runtime under GPL-2.0-only.
 games/j2me/LICENSE-MIT covers original RepriseOS platform code, Java helpers
 and game patches. Each Java ME package includes that file as COPYING.PORT.
-games/plants-vs-zombies/LICENSE.port preserves the original MIT notice for
-that game's port. Upstream code and patch context retain their own terms.
+games/plants-vs-zombies/LICENSE.port holds the MIT licence for that game's
+port. Upstream code and patch context retain their own terms.
 The handset games' code, artwork and audio retain their original rights.
 The Java ME builds use Krakatau (https://github.com/Storyyeller/Krakatau)
 to apply patches to the handset JARs.
