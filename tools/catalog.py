@@ -112,6 +112,10 @@ def listing(source, releases):
         if not tag.startswith(source["tag_prefix"]):
             continue
         version = tag[len(source["tag_prefix"]) :]
+        # Installers unpack a ZIP. A release with only an .eapp file waits.
+        names = {asset["name"] for asset in release["assets"]}
+        if source["id"] + ".eapp" in names and source["id"] + ".zip" not in names:
+            continue
         if VERSION.fullmatch(version):
             candidates.append((tuple(map(int, version.split("."))), version, release))
     entry = dict(source, version=None, release=None, package=None)

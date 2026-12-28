@@ -355,7 +355,7 @@ def build(game, profile, release, java_heap_kib=None):
         "EXTERNAL_RESOURCES=" + " ".join(external),
     ]
     if release:
-        archive = folder / "build/release" / f"{package_id}.zip"
+        archive = folder / "build/release" / f"{package_id}.eapp"
         archive.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=archive.parent) as temp:
             subprocess.run(
@@ -365,7 +365,7 @@ def build(game, profile, release, java_heap_kib=None):
         print(archive)
     else:
         subprocess.run([*command, "all"], cwd=assets, check=True)
-        print(output / package_id)
+        print(output / f"{package_id}.eapp")
 
 
 if __name__ == "__main__":
