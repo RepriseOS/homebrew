@@ -10,4 +10,4 @@ inputs:
 	@set -eu; . ../j2me/tools/fetch.sh; fetch "$(JAR_FILE)" "$(JAR_URL)" "$(JAR_SHA256)"
 
 clean:
-	rm -rf build/phoneme build/phoneme-timing build/release/$(GAME).eapp
+	rm -rf build/phoneme build/phoneme-timing build/release/$(GAME).eapp build/release/$(GAME).zip

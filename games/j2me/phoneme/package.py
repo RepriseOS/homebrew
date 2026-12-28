@@ -361,7 +361,8 @@ def build(game, profile, release, java_heap_kib=None):
             subprocess.run(
                 [*command, f"RELEASE_OUT={temp}", "release"], cwd=assets, check=True
             )
-            (Path(temp) / archive.name).replace(archive)
+            for asset in (archive, archive.with_suffix(".zip")):
+                (Path(temp) / asset.name).replace(asset)
         print(archive)
     else:
         subprocess.run([*command, "all"], cwd=assets, check=True)

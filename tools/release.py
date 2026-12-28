@@ -1,4 +1,4 @@
-"""Build the .eapp file of a first-party game or app for a release tag."""
+"""Build the .eapp and legacy ZIP of a first-party game or app for a release tag."""
 
 import argparse
 import os
@@ -62,6 +62,21 @@ def build(tag):
         bad_file = archive.testzip()
         if bad_file:
             raise ValueError(f"Corrupt file in {asset.name}: {bad_file}")
+    legacy = asset.with_suffix(".zip")
+    folder = "Apps" if entry["kind"] == "app" else "Games"
+    prefix = f"Reprise/{folder}/{package_id}/"
+    with zipfile.ZipFile(legacy) as archive:
+        old = plistlib.loads(archive.read(prefix + "Manifest.plist"))
+        if (old["GUID"], old["Version"]) != (package_id, manifest["Version"]):
+            raise ValueError(f"{legacy.name} has the wrong identity")
+        expected = {prefix + f["Path"]: f["Size"] for f in old["Files"]}
+        actual = {
+            f.filename: f.file_size
+            for f in archive.infolist()
+            if not f.is_dir() and f.filename != prefix + "Manifest.plist"
+        }
+        if actual != expected or archive.testzip():
+            raise ValueError(f"Bad legacy package {legacy.name}")
     return asset.relative_to(ROOT)
 
 
@@ -81,3 +96,4 @@ if __name__ == "__main__":
     if "GITHUB_OUTPUT" in os.environ:
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
             print(f"asset={asset}", file=out)
+            print(f"legacy={asset.with_suffix('.zip')}", file=out)

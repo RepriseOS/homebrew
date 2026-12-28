@@ -105,17 +105,17 @@ def github_releases(repo):
     ]
 
 
-def listing(source, releases):
+def listing(source, releases, suffix=".zip"):
     candidates = []
     for release in releases:
         tag = release["tag_name"]
         if not tag.startswith(source["tag_prefix"]):
             continue
         version = tag[len(source["tag_prefix"]) :]
-        # Installers unpack a ZIP. A release with only an .eapp file waits.
         names = {asset["name"] for asset in release["assets"]}
-        if source["id"] + ".eapp" in names and source["id"] + ".zip" not in names:
-            continue
+        if source["distribution"] == "package" and source["id"] + suffix not in names:
+            if suffix == ".eapp" or source["id"] + ".eapp" in names:
+                continue
         if VERSION.fullmatch(version):
             candidates.append((tuple(map(int, version.split("."))), version, release))
     entry = dict(source, version=None, release=None, package=None)
@@ -125,7 +125,7 @@ def listing(source, releases):
         ref = release["tag_name"]
         entry.update(version=version, release=release["html_url"])
         if source["distribution"] == "package":
-            filename = source["id"] + ".zip"
+            filename = source["id"] + suffix
             asset = next((a for a in release["assets"] if a["name"] == filename), None)
             if not asset or not re.fullmatch(
                 r"sha256:[0-9a-f]{64}", asset.get("digest") or ""
@@ -149,6 +149,26 @@ def listing(source, releases):
     return entry
 
 
+def packages(source, releases):
+    # Older installers read only the top-level ZIP. Each format has its own latest version.
+    entry = listing(source, releases)
+    if source["distribution"] == "package":
+        file = listing(source, releases, ".eapp")
+        if file["package"]:
+            entry["eapp"] = {
+                key: file[key]
+                for key in (
+                    "version",
+                    "release",
+                    "package",
+                    "source_url",
+                    "screenshots",
+                )
+                if key in file
+            }
+    return entry
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -161,10 +181,10 @@ def main():
     entries = [entry for entry in entries if entry["distribution"] != "cart"]
     repos = {entry["repo"] for entry in entries}
     releases = {repo: github_releases(repo) if args.released else [] for repo in repos}
-    result = [listing(entry, releases[entry["repo"]]) for entry in entries]
+    result = [packages(entry, releases[entry["repo"]]) for entry in entries]
     cart_repos = {entry["repo"] for entry in games} if args.released else ()
     cart_releases = {repo: carts.releases_of(repo) for repo in cart_repos}
-    # Apart from "entries", which installers unpack as ZIP files.
+    # Keep carts separate so older installers never treat them as ZIP files.
     document = {
         "schema": 1,
         "entries": result,
