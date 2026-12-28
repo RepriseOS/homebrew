@@ -80,4 +80,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" release/*.zip --verify-tag --title "$TAG" --notes "See the game README for controls and credits."
+          gh release create "$TAG" release/*.eapp --verify-tag --title "$TAG" --notes "See the game README for controls and credits."

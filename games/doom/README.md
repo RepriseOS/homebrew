@@ -1,6 +1,6 @@
 # Doom
 
-Fight through the levels of Freedoom Phase 1 and 2, or put your own Doom or Doom II IWAD in the game folder and choose it at launch.
+Fight through the levels of Freedoom Phase 1 and 2, or choose your own Doom or Doom II IWAD at launch. Put the IWAD in the folder `/Reprise/Games/reprise-doom/`. Create the folder if it is missing.
 
 ![The opening hall in Freedoom Phase 1](screenshots/gameplay.png)
 

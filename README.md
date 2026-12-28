@@ -9,7 +9,7 @@ Games and apps for the RepriseOS Homebrew extension.
 
 ## Install
 
-Enable the Homebrew extension. Extract a release ZIP at the root of the iPod, or copy a built game folder into `/Reprise/Games/` or an app folder into `/Reprise/Apps/`. Eject the iPod and open **Extras → Games** or **Extras → Apps**. Saves live separately under `/Reprise/Data/Games/` and `/Reprise/Data/Apps/`.
+Enable the Homebrew extension. Extract a release ZIP at the root of the iPod. If the release has an `.eapp` file, or you built one, copy it into `/Reprise/Games/` for a game or `/Reprise/Apps/` for an app. An `.eapp` file needs Homebrew 0.4.0. Eject the iPod and open **Extras → Games** or **Extras → Apps**. Saves live separately under `/Reprise/Data/Games/` and `/Reprise/Data/Apps/`.
 
 PodBox Arcade games are single `.pbg` files. Copy them into `/Reprise/Games/` or `/Reprise/Apps/`. The [catalog](catalog/sources.toml) links to the games their authors release.
 
@@ -29,6 +29,6 @@ For other locations, export `SDK` as the absolute SDK directory and
 Run `make check check-written-credits` to validate package credits.
 To update the SDK, submit the full tested Git commit in `eapp-sdk.lock`.
 
-Run `python3.11 tools/release.py <game>/v<version>` to build the same ZIP as the tag workflow. For example, `bounce/v0.1` writes `games/bounce/build/release/bounce.zip`. Doom packages both Freedoom phases. Each Java ME ZIP includes its handset game data and Java runtime. See the [Java ME build tools](games/j2me/README.md).
+Run `python3.11 tools/release.py <game>/v<version>` to build the same `.eapp` file as the tag workflow. For example, `bounce/v0.1` writes `games/bounce/build/release/bounce.eapp`. Doom packages both Freedoom phases. Each Java ME package includes its handset game data and Java runtime. See the [Java ME build tools](games/j2me/README.md).
 
 The [catalog submission and release guide](catalog/README.md) covers first-party releases and third-party submissions.
