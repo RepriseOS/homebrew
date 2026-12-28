@@ -25,6 +25,10 @@ exclude_emails = [
     "qwen-coder@alibabacloud.com", "zed@zed.dev",
 ]
 
+# Each list starts with the package's creator: the author of the folder's first
+# commit. This table names the creator where that is someone else.
+[creators]
+
 # Commits before the packages moved here: per package, the commits to its
 # former files elsewhere, once per commit. The counts add to this repository's.
 [origin]
