@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Settings for tools/contributors.py.
+
+# People with push, maintain or admin access to the repository are marked
+# (Maintainer).
+repository = "RepriseOS/homebrew"
+
+# Commits that change more packages than this are not counted: a change to
+# every package is not a contribution to each.
+bulk = 12
+
+# Accounts and commit names the lists leave out: bots and coding assistants.
+exclude = [
+    "amazonq-agent", "claude", "codex", "copilot", "dependabot", "ghost",
+    "github-actions", "zed-agent",
+]
+# Commit emails of coding assistants, from their author and Co-authored-by lines.
+exclude_emails = [
+    "agent@warp.dev", "ai@local", "aider@aider.chat", "amp@ampcode.com",
+    "codex@openai.com", "cursoragent@cursor.com", "droid@factory.ai",
+    "no-reply@lovable.dev", "noreply@aider.chat", "noreply@anthropic.com",
+    "noreply@cline.bot", "noreply@factory.ai", "noreply@google.com",
+    "noreply@lovable.dev", "noreply@opencode.ai", "noreply@openai.com",
+    "noreply@roocode.com", "noreply@x.ai", "openhands@all-hands.dev",
+    "qwen-coder@alibabacloud.com", "zed@zed.dev",
+]
+
+# Commits before the packages moved here: per package, the commits to its
+# former files elsewhere, once per commit. The counts add to this repository's.
+[origin]
