@@ -44,12 +44,17 @@ def fetch_source(name, url, digest):
     if destination.exists():
         raise RuntimeError(f"Unrecognized source directory: {destination}")
 
-    data = download(url)
+    cache = destination.parent / f"{digest}.tar.gz"
+    data = cache.read_bytes() if cache.exists() else download(url)
     if hashlib.sha256(data).hexdigest() != digest:
         raise RuntimeError(f"Source checksum mismatch: {name}")
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
+        if not cache.exists():
+            archive_path = Path(temp) / cache.name
+            archive_path.write_bytes(data)
+            archive_path.replace(cache)
         staging = Path(temp) / name
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
             for member in archive:
