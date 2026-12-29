@@ -20,12 +20,12 @@ PHONEME_URL = "https://github.com/slrmoon/j2me-funkey-rgnano"
 HOMEBREW_URL = "https://github.com/RepriseOS/homebrew"
 GAMES_INFO = {
     "block-breaker-deluxe-2": ("Block Breaker Deluxe 2", "0.1"),
-    "bounce": ("Bounce", "0.2"),
+    "bounce": ("Bounce", "0.3"),
     "crazy-penguin-catapult": ("Crazy Penguin Catapult", "0.1"),
     "diamond-rush": ("Diamond Rush", "0.1"),
     "gangstar-crime-city": ("Gangstar: Crime City", "0.1"),
     "god-of-war-betrayal": ("God of War: Betrayal", "0.1"),
-    "gravity-defied": ("Gravity Defied", "0.8"),
+    "gravity-defied": ("Gravity Defied", "0.9"),
     "plants-vs-zombies": ("Plants vs. Zombies", "0.1"),
     "pyramid-bloxx": ("Pyramid Bloxx", "0.1"),
     "sonic-unleashed": ("Sonic Unleashed", "0.1"),

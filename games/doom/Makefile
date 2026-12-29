@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 ID := reprise-doom
 NAME := Doom
-VERSION := 1.4
+VERSION := 1.5
 AUTHOR := RepriseOS contributors
 REPOSITORY := https://github.com/RepriseOS/homebrew
 ICON := assets/doom-icon.png

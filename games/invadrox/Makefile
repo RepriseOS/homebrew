@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 ID := invadrox
 NAME := Invadrox
-VERSION := 1.0
+VERSION := 1.1
 AUTHOR := RepriseOS contributors
 REPOSITORY := https://github.com/RepriseOS/homebrew
 SOURCES := main.c game.c
