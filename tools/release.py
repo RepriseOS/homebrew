@@ -6,6 +6,7 @@ import plistlib
 import subprocess
 import sys
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 from catalog import FIRST_PARTY, ROOT, VERSION, sources
 
@@ -15,22 +16,45 @@ def check_all():
     sys.path.insert(0, str(ROOT / "games/j2me/phoneme"))
     from package import GAMES_INFO
 
+    native = []
+    java = []
     for entry in sources():
         if entry["repo"] != FIRST_PARTY or entry["distribution"] != "package":
             continue
         port = ROOT / entry["path"]
         if port.name in GAMES_INFO:
-            version = GAMES_INFO[port.name][1]
-        else:
-            version = next(
-                line.removeprefix("VERSION :=").strip()
-                for line in (port / "Makefile").read_text().splitlines()
-                if line.startswith("VERSION :=")
-            )
-        print(build(entry["tag_prefix"] + version), flush=True)
+            java.append(entry["tag_prefix"] + GAMES_INFO[port.name][1])
+            continue
+        version = next(
+            line.removeprefix("VERSION :=").strip()
+            for line in (port / "Makefile").read_text().splitlines()
+            if line.startswith("VERSION :=")
+        )
+        native.append(entry["tag_prefix"] + version)
+
+    # Doom and phoneME share Newlib. Prepare it once before either build starts.
+    if java:
+        subprocess.run(
+            [
+                sys.executable,
+                ROOT / "games/doom/setup.py",
+                "--newlib-only",
+                "--jobs",
+                "8",
+            ],
+            check=True,
+        )
+
+    # Java ports share the phoneME core and must run in order.
+    def check_packages(tags):
+        for tag in tags:
+            print(build(tag, jobs=4), flush=True)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(check_packages, (native, java)))
 
 
-def build(tag):
+def build(tag, jobs=8):
     for entry in sources():
         if entry["repo"] != FIRST_PARTY or entry["distribution"] != "package":
             continue
@@ -43,10 +67,10 @@ def build(tag):
     port = ROOT / entry["path"]
     if port == ROOT / "games/doom":
         subprocess.run(
-            [sys.executable, port / "setup.py", "--jobs", "8", "--freedoom-only"],
+            [sys.executable, port / "setup.py", "--jobs", str(jobs), "--freedoom-only"],
             check=True,
         )
-    subprocess.run(["make", "-j8", "release", "PROFILE=0"], cwd=port, check=True)
+    subprocess.run(["make", f"-j{jobs}", "release", "PROFILE=0"], cwd=port, check=True)
 
     package_id = entry["id"]
     asset = port / "build/release" / f"{package_id}.eapp"

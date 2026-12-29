@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -25,13 +29,53 @@ jobs:
       - name: Check firmware names
         run: python3 "$SDK/firmware/names.py" --header "$SDK/firmware/osos-2.0.5.h" --allow names.allow games apps tools
       - uses: ./.sdk/.github/actions/toolchain
+      - name: Cache verified Doom and Newlib downloads
+        id: downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: github.event_name != 'push'
+        with:
+          path: |
+            games/doom/vendor/*.tar.gz
+            games/doom/vendor/freedoom-*.zip
+          key: doom-downloads-v1-${{ hashFiles('games/doom/setup.py') }}
+      - name: Restore compiler cache
+        id: objects
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: github.event_name != 'push'
+        with:
+          path: ~/.cache/ccache
+          key: ccache-v1-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: ccache-v1-${{ runner.arch }}-
+      # Only scheduled runs may skip validation on a cache hit.
+      - name: Select validation runs
+        id: validate
+        if: >-
+          github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' ||
+          (github.event_name == 'schedule' &&
+           (steps.downloads.outputs.cache-hit != 'true' || steps.objects.outputs.cache-hit != 'true'))
+        run: echo "run=true" >> "$GITHUB_OUTPUT"
       - name: Install game build tools
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        if: steps.validate.outputs.run == 'true' || github.ref_type == 'tag'
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick zip unzip
+          sudo apt-get install -y ccache imagemagick zip unzip
+      - name: Enable compiler cache
+        if: steps.validate.outputs.run == 'true'
+        run: |
+          ccache --max-size=200M
+          ccache --set-config=compiler_check=content
+          ccache --zero-stats
+          # Keep the cached toolchain intact and preserve the prefix for binutils.
+          bin="$RUNNER_TEMP/cached-arm"
+          mkdir -p "$bin"
+          ln -s "${CROSS_COMPILE}"* "$bin/"
+          printf '#!/bin/bash\nexec ccache "%s" "$@"\n' "${CROSS_COMPILE}gcc" > "$bin/wrapper"
+          chmod +x "$bin/wrapper"
+          mv -f "$bin/wrapper" "$bin/arm-elf-eabi-gcc"
+          echo "CROSS_COMPILE=$bin/arm-elf-eabi-" >> "$GITHUB_ENV"
+          echo /usr/lib/ccache >> "$GITHUB_PATH"
       - name: Validate catalog releases
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        if: steps.validate.outputs.run == 'true'
         env:
           MAGICK: convert
         run: |
@@ -49,6 +93,9 @@ jobs:
             skip=worms-2007
           fi
           make -C games/j2me ports SKIP_PORTS="$skip"
+      - name: Compiler cache statistics
+        if: steps.validate.outputs.run == 'true'
+        run: ccache --show-stats
       - name: Build tagged game
         if: github.event_name == 'push' && github.ref_type == 'tag'
         id: package
